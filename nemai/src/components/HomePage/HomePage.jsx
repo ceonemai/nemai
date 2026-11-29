@@ -7,6 +7,7 @@ import MeetNEM from "../MeetNEM/MeetNEM";
 import HowItWorks from "../HowItWorks/HowItWorks";
 import Intelligence from "../Intelligence/Intelligence";
 import numiWave from "../../assets/images/numi-wave.webp";
+import numiWalk from "../../assets/images/numi-walk.webp";
 import "./HomePage.css";
 
 function SectionHeading({ eyebrow, title, children }) {
@@ -113,14 +114,15 @@ export default function HomePage() {
             ))}
           </div>
           <img className="arctic-numi" src={numiWave} alt="" />
+          <img className="arctic-numi-walk" src={numiWalk} alt="" />
+          <img className="arctic-numi-mini" src={numiWave} alt="" />
         </div>
         <div className="home-container hero-content">
           <div className="hero-copy">
-            <h1>Your Personal AI<br /><em>for Health &amp; Emergencies</em></h1>
-            <p>Meet NEM AI, Intelligence for Your Health. Personalized insights. Clearer perspectives. Smarter health decisions.</p>
+            <h1>Your Personal Health AI<br /><em>Your health, understood.</em></h1>
+            <p>Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
             <div className="hero-actions">
               <DownloadCTA placement="hero" />
-              <a className="text-link" href="#meet">Explore NEM AI <span aria-hidden="true">↓</span></a>
             </div>
           </div>
           <div className="hero-visual">
