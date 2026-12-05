@@ -975,37 +975,107 @@
 .chat-draft-images,
 .chat-message-images {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
+}
+
+.chat-draft-images {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+}
+
+.chat-draft-item {
+  flex: 0 0 auto;
 }
 
 .chat-draft-image {
   position: relative;
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
   background: #ebf5fb;
+  box-shadow: 0 2px 8px rgba(15, 23, 32, 0.12);
+  animation: chat-draft-pop 0.18s ease-out;
+}
+
+.chat-draft-image .chat-draft-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
   overflow: hidden;
+  background: transparent;
+  cursor: zoom-in;
 }
 
 .chat-draft-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
-.chat-draft-image button {
+.chat-draft-image:hover img {
+  transform: scale(1.04);
+}
+
+.chat-draft-image.is-uploading img {
+  opacity: 0.5;
+}
+
+.chat-draft-image.has-error {
+  outline: 2px solid #d64545;
+}
+
+.chat-draft-spinner {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 26px;
-  height: 26px;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 3px solid rgba(25, 108, 138, 0.25);
+  border-top-color: #196c8a;
+  border-radius: 50%;
+  animation: chat-draft-spin 0.8s linear infinite;
+  pointer-events: none;
+}
+
+.chat-draft-image .chat-draft-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: 0;
+  border: 2px solid #fff;
   border-radius: 50%;
   color: #fff;
   background: #0f1720;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.chat-draft-image:hover .chat-draft-remove,
+.chat-draft-image .chat-draft-remove:focus-visible {
+  opacity: 1;
+}
+
+.chat-draft-image .chat-draft-remove:hover:not(:disabled) {
+  background: #d64545;
+}
+
+@media (hover: none) {
+  .chat-draft-image .chat-draft-remove {
+    opacity: 1;
+  }
 }
 
 .chat-draft-retry {
@@ -1017,6 +1087,58 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+}
+
+.input-box.is-dragging {
+  outline: 2px dashed #196c8a;
+  outline-offset: 2px;
+  background: #f1f9fd;
+}
+
+.chat-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 32, 0.78);
+  cursor: zoom-out;
+}
+
+.chat-lightbox .chat-lightbox-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.chat-lightbox .chat-lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
+
+@keyframes chat-draft-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes chat-draft-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 .chat-message-image {
