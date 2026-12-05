@@ -56,7 +56,7 @@ const IMAGE_SUGGESTIONS = [
   "What condition might this image show?",
   "Is this serious or dangerous?",
   "Should I see a doctor about this?",
-  "Can you explain what this image shows?"
+  "Can you explain this image?"
 ];
 
 export function ChatImageSuggestions({ onSelect }) {

@@ -1091,22 +1091,30 @@
 
 .chat-image-suggestions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: 6px;
   width: 100%;
   max-width: 840px;
   margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chat-image-suggestions::-webkit-scrollbar {
+  display: none;
 }
 
 .chat-image-suggestion {
-  padding: 8px 14px;
+  flex: 0 0 auto;
+  padding: 7px 12px;
   border: 1px solid #cfe3ee;
   border-radius: 999px;
   background: #fff;
   color: #196c8a;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, transform 0.15s;
   animation: chat-draft-pop 0.18s ease-out;
