@@ -1089,6 +1089,35 @@
   cursor: pointer;
 }
 
+.chat-image-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 840px;
+  margin-top: 10px;
+}
+
+.chat-image-suggestion {
+  padding: 8px 14px;
+  border: 1px solid #cfe3ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #196c8a;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  animation: chat-draft-pop 0.18s ease-out;
+}
+
+.chat-image-suggestion:hover {
+  background: #ebf5fb;
+  border-color: #196c8a;
+  transform: translateY(-1px);
+}
+
 .input-box.is-dragging {
   outline: 2px dashed #196c8a;
   outline-offset: 2px;

@@ -19,7 +19,7 @@ import {
   CUSTOMER_SERVICE_URL
 } from "../../config/serviceUrls";
 import { MobileNavigationHeader, PrimaryNavigation } from "../Navigation/AppShell";
-import { ChatImage, ChatImageLightbox, DraftChatImage, LocalChatImage } from "./ChatImages";
+import { ChatImage, ChatImageLightbox, ChatImageSuggestions, DraftChatImage, LocalChatImage } from "./ChatImages";
 import { rehypeChatReplyFormatting } from "./chatReplyFormatting";
 
 const apiUrl = CHAT_AI_SERVICE_URL;
@@ -262,6 +262,7 @@ export default function AppChat() {
   const attachmentsReady = draftImages.every((image) => image.attachment);
   const draftUploads = useRef(new Map());
   const imageInputRef = useRef(null);
+  const chatTextareaRef = useRef(null);
   const [isDraggingImage, setIsDraggingImage] = useState(false);
   const [previewFile, setPreviewFile] = useState(null);
   const closeImagePreview = useCallback(() => setPreviewFile(null), []);
@@ -1570,6 +1571,7 @@ export default function AppChat() {
                 </>
               )}
               <textarea
+                ref={chatTextareaRef}
                 placeholder="Type your message..."
                 value={pendingMessage ? "" : input}
                 onChange={(e) => {
@@ -1588,6 +1590,16 @@ export default function AppChat() {
                 {uploadingImages ? "Uploading…" : "Send"}
               </button>
             </div>
+            {chatImagesEnabled && !pendingMessage && !loading && draftImages.length > 0 && attachmentsReady && !input.trim() && (
+              <ChatImageSuggestions
+                onSelect={(text) => {
+                  draftRequestID.current = null;
+                  setChatSendError("");
+                  setInput(text);
+                  chatTextareaRef.current?.focus();
+                }}
+              />
+            )}
             {chatImagesEnabled && <ChatImageLightbox file={previewFile} onClose={closeImagePreview} />}
             <div className="disclaimer">NEM AI can make mistakes. Consider verifying critical information.</div>
           </div>
