@@ -19,7 +19,7 @@ import {
   CUSTOMER_SERVICE_URL
 } from "../../config/serviceUrls";
 import { MobileNavigationHeader, PrimaryNavigation } from "../Navigation/AppShell";
-import { ChatImage, DraftChatImage, LocalChatImage } from "./ChatImages";
+import { ChatImage, ChatImageLightbox, DraftChatImage, LocalChatImage } from "./ChatImages";
 import { rehypeChatReplyFormatting } from "./chatReplyFormatting";
 
 const apiUrl = CHAT_AI_SERVICE_URL;
@@ -262,6 +262,9 @@ export default function AppChat() {
   const attachmentsReady = draftImages.every((image) => image.attachment);
   const draftUploads = useRef(new Map());
   const imageInputRef = useRef(null);
+  const [isDraggingImage, setIsDraggingImage] = useState(false);
+  const [previewFile, setPreviewFile] = useState(null);
+  const closeImagePreview = useCallback(() => setPreviewFile(null), []);
   const sendingChat = useRef(false);
   const draftRequestID = useRef(null);
   const [keepSidebarExpanded, setKeepSidebarExpanded] = useState(false);
@@ -749,6 +752,25 @@ export default function AppChat() {
   const selectChatImages = (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
+    addChatImages(files);
+  };
+
+  const pasteChatImages = (event) => {
+    if (!chatImagesEnabled || loading) return;
+    const files = Array.from(event.clipboardData?.files || []).filter((file) => file.type.startsWith("image/"));
+    if (!files.length) return;
+    event.preventDefault();
+    addChatImages(files);
+  };
+
+  const dropChatImages = (event) => {
+    event.preventDefault();
+    setIsDraggingImage(false);
+    if (loading) return;
+    addChatImages(Array.from(event.dataTransfer?.files || []).filter((file) => file.type.startsWith("image/")));
+  };
+
+  const addChatImages = (files) => {
     if (!files.length || sendingChat.current) return;
     if (draftImages.length + files.length > MAX_CHAT_IMAGES) {
       setChatSendError("Attach up to 3 images per message.");
@@ -1514,7 +1536,9 @@ export default function AppChat() {
                   <DraftChatImage
                     key={image.key}
                     file={image.file}
+                    uploading={!image.attachment && !image.uploadError}
                     uploadError={image.uploadError}
+                    onPreview={() => setPreviewFile(image.file)}
                     disabled={loading}
                     onRemove={() => removeChatImage(image.key)}
                     onRetry={() => retryDraftUpload(image)}
@@ -1523,7 +1547,12 @@ export default function AppChat() {
               </div>
             )}
             {chatImagesEnabled && chatSendError && <div className="chat-send-error" role="alert">{chatSendError}</div>}
-            <div className="input-box">
+            <div
+              className={`input-box${isDraggingImage ? " is-dragging" : ""}`}
+              onDragOver={chatImagesEnabled ? (event) => { event.preventDefault(); setIsDraggingImage(true); } : undefined}
+              onDragLeave={chatImagesEnabled ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsDraggingImage(false); } : undefined}
+              onDrop={chatImagesEnabled ? dropChatImages : undefined}
+            >
               {chatImagesEnabled && (
                 <>
                   <input type="file" ref={imageInputRef} accept={CHAT_IMAGE_TYPES.join(",")} multiple hidden onChange={selectChatImages} />
@@ -1551,6 +1580,7 @@ export default function AppChat() {
                   setInput(e.target.value);
                 }}
                 onKeyDown={onKeyDown}
+                onPaste={pasteChatImages}
                 disabled={chatImagesEnabled && loading}
                 rows={1}
               />
@@ -1558,6 +1588,7 @@ export default function AppChat() {
                 {uploadingImages ? "Uploading…" : "Send"}
               </button>
             </div>
+            {chatImagesEnabled && <ChatImageLightbox file={previewFile} onClose={closeImagePreview} />}
             <div className="disclaimer">NEM AI can make mistakes. Consider verifying critical information.</div>
           </div>
         </>
