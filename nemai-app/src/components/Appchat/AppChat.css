@@ -1096,7 +1096,8 @@
   gap: 6px;
   width: 100%;
   max-width: 840px;
-  margin-top: 10px;
+  margin-top: 6px;
+  padding: 4px 2px;
   overflow-x: auto;
   scrollbar-width: none;
 }
