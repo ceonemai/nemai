@@ -52,6 +52,25 @@ export function DraftChatImage({ file, uploading, uploadError, onRemove, onRetry
   );
 }
 
+const IMAGE_SUGGESTIONS = [
+  "What condition might this image show?",
+  "Is this serious or dangerous?",
+  "Should I see a doctor about this?",
+  "Can you explain what this image shows?"
+];
+
+export function ChatImageSuggestions({ onSelect }) {
+  return (
+    <div className="chat-image-suggestions" role="group" aria-label="Suggested questions">
+      {IMAGE_SUGGESTIONS.map((text) => (
+        <button key={text} type="button" className="chat-image-suggestion" onClick={() => onSelect(text)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ChatImageLightbox({ file, onClose }) {
   useEffect(() => {
     if (!file) return undefined;
