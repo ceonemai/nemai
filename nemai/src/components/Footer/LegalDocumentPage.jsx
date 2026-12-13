@@ -1,0 +1,150 @@
+import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import { fetchCurrentLegalDocument } from "../../services/legalApi";
+
+function formatLegalDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+// Splits the document into one card per top-level "##" heading (or <h2> for HTML),
+// so content from the backend keeps the same section layout as the static pages.
+function splitIntoSections(content, format) {
+  const pattern = format === "html" ? /(?=<h2[\s>])/i : /^(?=##\s)/m;
+  return content
+    .split(pattern)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+}
+
+function getText(node) {
+  if (!node) return "";
+  if (node.type === "text") return node.value;
+  return (node.children || []).map(getText).join("");
+}
+
+// Adds data-label to each table cell from its column header, which the
+// mobile card layout of the legal tables uses (td::before { content: attr(data-label) }).
+function rehypeTableLabels() {
+  const visit = (node) => {
+    if (node.type === "element" && node.tagName === "table") {
+      const rows = [];
+      const collectRows = (n) => {
+        if (n.type === "element" && n.tagName === "tr") rows.push(n);
+        else (n.children || []).forEach(collectRows);
+      };
+      collectRows(node);
+      const headerRow = rows.find((row) =>
+        row.children.some((cell) => cell.type === "element" && cell.tagName === "th")
+      );
+      if (headerRow) {
+        const labels = headerRow.children
+          .filter((cell) => cell.type === "element")
+          .map((cell) => getText(cell).trim());
+        rows
+          .filter((row) => row !== headerRow)
+          .forEach((row) => {
+            row.children
+              .filter((cell) => cell.type === "element" && cell.tagName === "td")
+              .forEach((cell, index) => {
+                if (labels[index]) {
+                  cell.properties = { ...cell.properties, dataLabel: labels[index] };
+                }
+              });
+          });
+      }
+    }
+    (node.children || []).forEach(visit);
+  };
+  return (tree) => visit(tree);
+}
+
+const markdownComponents = {
+  table: ({ children }) => (
+    <div className="legal-table-wrapper">
+      <table className="legal-table">{children}</table>
+    </div>
+  ),
+};
+
+export default function LegalDocumentPage({ type, className = "", fallbackTitle, renderFallback }) {
+  const [document, setDocument] = useState(null);
+  const [status, setStatus] = useState("loading");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const controller = new AbortController();
+
+    fetchCurrentLegalDocument(type, controller.signal)
+      .then((data) => {
+        setDocument(data);
+        setStatus("success");
+      })
+      .catch((error) => {
+        if (error?.name === "AbortError") return;
+        console.error(`Failed to load legal document "${type}":`, error);
+        setStatus("error");
+      });
+
+    return () => controller.abort();
+  }, [type]);
+
+  // If the backend is unreachable or has no published version, show the
+  // copy bundled with the site so the page is never empty.
+  if (status === "error" && renderFallback) {
+    return renderFallback();
+  }
+
+  const format = document?.content_format === "html" ? "html" : "markdown";
+  const sections = status === "success" ? splitIntoSections(document.content, format) : [];
+  const lastUpdated = formatLegalDate(document?.effective_at || document?.published_at);
+
+  return (
+    <div className={`legal-page ${className}`.trim()}>
+      <div className="legal-content-wrapper">
+        <div className="legal-header">
+          <h1>{document?.title || fallbackTitle}</h1>
+          {lastUpdated && <p className="last-updated">Last updated: {lastUpdated}</p>}
+        </div>
+
+        <div className="legal-body" aria-busy={status === "loading"}>
+          {status === "loading" && (
+            <section className="legal-section">
+              <p>Loading…</p>
+            </section>
+          )}
+
+          {status === "error" && (
+            <section className="legal-section">
+              <p>
+                We couldn&apos;t load this document right now. Please try again later, or
+                email <a href="mailto:info@nemai.io">info@nemai.io</a>.
+              </p>
+            </section>
+          )}
+
+          {sections.map((section, index) => (
+            <section className="legal-section" key={index}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeTableLabels]}
+                components={markdownComponents}
+              >
+                {section}
+              </ReactMarkdown>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
