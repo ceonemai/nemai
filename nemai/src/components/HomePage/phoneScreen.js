@@ -1,9 +1,9 @@
 /*
- * Code-drawn recreation of the NEM AI app screens for the 3D phone.
+ * Code-drawn recreation of the NEM AI app screens (light theme) for the 3D phone.
  * Everything is vector text and shapes on a 3x canvas (1179 x 2556), so the phone screen stays
- * sharp at any zoom, unlike the old 588 px screenshot and 384 px screen recording.
- * Layout, strings and colours follow `public/app screenshot/app home.jpg` and the frames of
- * `app record.mp4`. Units below are iPhone points (393 x 852).
+ * sharp at any zoom. Layout, strings and colours follow the app's light UI: a deep-teal Home
+ * header over a light-grey page with white hairline cards, and a light Chat screen.
+ * Units below are iPhone points (393 x 852).
  */
 
 export const SCREEN_PT_W = 393;
@@ -12,21 +12,18 @@ const SCALE = 3;
 const FONT = '"Prometo", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif';
 
 const C = {
-  bg: "#141414",
-  card: "#1e1f20",
-  cardLine: "#343637",
-  text: "#f4f4f4",
-  muted: "#a9adb0",
-  faint: "#8a8e91",
-  accent: "#4fc3e0",
-  title: "#5ac7de",
-  homeBar: "#1d7a98",
-  bubble: "#4bb8d8",
-  bubbleText: "#0d2a33",
-  pill: "#2a2d2e",
-  panel: "#1b1c1d",
-  outline: "#4c4f51",
-  battery: "#3fcf5c",
+  bg: "#f4f5f5",
+  card: "#ffffff",
+  line: "#e3e6e6",
+  text: "#1f2223",
+  muted: "#6b7072",
+  faint: "#9a9fa1",
+  teal: "#1c6f8c",
+  brand: "#2187aa",
+  mint: "#dff3ea",
+  mintText: "#2f7f6a",
+  field: "#eef0f0",
+  battery: "#34c759",
 };
 
 const font = (size, weight = 400) => `${weight} ${size}px ${FONT}`;
@@ -54,6 +51,23 @@ function text(g, str, x, y, size, color, weight = 400, align = "left", spacing =
   if (spacing && "letterSpacing" in g) g.letterSpacing = "0px";
 }
 
+function wrap(g, str, size, weight, maxW) {
+  g.font = font(size, weight);
+  const out = [];
+  let line = "";
+  str.split(" ").forEach((word) => {
+    const next = line ? `${line} ${word}` : word;
+    if (line && g.measureText(next).width > maxW) {
+      out.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  });
+  if (line) out.push(line);
+  return out;
+}
+
 function stroke(g, color, width = 1.6) {
   g.strokeStyle = color;
   g.lineWidth = width;
@@ -62,7 +76,23 @@ function stroke(g, color, width = 1.6) {
   g.stroke();
 }
 
-function chevron(g, x, y, color = "#8f9396") {
+/* A white card with a hairline border and a very soft shadow, like the app's cards. */
+function card(g, x, y, w, h, r = 20, fill = C.card) {
+  g.save();
+  g.shadowColor = "rgba(28, 60, 70, 0.06)";
+  g.shadowBlur = 10;
+  g.shadowOffsetY = 2;
+  rr(g, x, y, w, h, r);
+  g.fillStyle = fill;
+  g.fill();
+  g.restore();
+  rr(g, x + 0.5, y + 0.5, w - 1, h - 1, r);
+  g.strokeStyle = C.line;
+  g.lineWidth = 1;
+  g.stroke();
+}
+
+function chevron(g, x, y, color = "#a3a8aa") {
   g.beginPath();
   g.moveTo(x - 3, y - 6);
   g.lineTo(x + 3, y);
@@ -70,14 +100,18 @@ function chevron(g, x, y, color = "#8f9396") {
   stroke(g, color, 1.8);
 }
 
+function chevronDown(g, x, y, color) {
+  g.beginPath();
+  g.moveTo(x - 4, y - 2);
+  g.lineTo(x, y + 2);
+  g.lineTo(x + 4, y - 2);
+  stroke(g, color, 1.7);
+}
+
 /* ---------- status bar ---------- */
 
-function statusBar(g, time, battery, background) {
-  if (background) {
-    g.fillStyle = background;
-    g.fillRect(0, 0, SCREEN_PT_W, 60);
-  }
-  text(g, time, 40, 37, 17, "#ffffff", 600);
+function statusBar(g, time, battery, fg, cut) {
+  text(g, time, 40, 37, 17, fg, 600);
   // bell with slash (silent mode)
   const bx = 40 + g.measureText(time).width + 13;
   g.beginPath();
@@ -87,29 +121,29 @@ function statusBar(g, time, battery, background) {
   g.lineTo(bx + 6.5, 35.5);
   g.lineTo(bx - 6.5, 35.5);
   g.closePath();
-  g.fillStyle = "#ffffff";
+  g.fillStyle = fg;
   g.fill();
   g.beginPath();
   g.moveTo(bx - 7, 23);
   g.lineTo(bx + 7, 38);
-  stroke(g, background || C.bg, 3.2);
+  stroke(g, cut, 3.2);
   g.beginPath();
   g.moveTo(bx - 7, 23);
   g.lineTo(bx + 7, 38);
-  stroke(g, "#ffffff", 1.5);
+  stroke(g, fg, 1.5);
   // signal bars
   [5, 7.5, 10, 12.5].forEach((h, i) => {
     rr(g, 281 + i * 5, 36 - h, 3.2, h, 1);
-    g.fillStyle = i < 3 ? "#ffffff" : "rgba(255,255,255,0.45)";
+    g.fillStyle = fg;
+    g.globalAlpha *= i < 3 ? 1 : 0.4;
     g.fill();
+    g.globalAlpha /= i < 3 ? 1 : 0.4;
   });
   // wifi
-  const wx = 313;
-  const wy = 36;
   [10, 6.5, 3].forEach((r) => {
     g.beginPath();
-    g.arc(wx, wy, r, Math.PI * 1.25, Math.PI * 1.75);
-    stroke(g, "#ffffff", 2.2);
+    g.arc(313, 36, r, Math.PI * 1.25, Math.PI * 1.75);
+    stroke(g, fg, 2.2);
   });
   // battery
   rr(g, 328, 25, 27, 13, 4);
@@ -117,7 +151,13 @@ function statusBar(g, time, battery, background) {
   g.fill();
   rr(g, 356, 29.5, 2, 4, 1);
   g.fill();
-  text(g, battery, 341.5, 35.5, 10.5, "#0b2a12", 600, "center");
+  text(g, battery, 341.5, 35.5, 10.5, "#ffffff", 600, "center");
+}
+
+function homeIndicator(g, color = "#111314") {
+  rr(g, 126, 841, 141, 5, 2.5);
+  g.fillStyle = color;
+  g.fill();
 }
 
 /* ---------- tab bar ---------- */
@@ -143,7 +183,7 @@ function homeIcon(g, x, y, color, filled) {
     g.fillStyle = color;
     g.fill();
     rr(g, x - 2.5, y + 2, 5, 7, 1);
-    g.fillStyle = "#1e1e1e";
+    g.fillStyle = "#eceeee";
     g.fill();
     g.restore();
   } else {
@@ -179,22 +219,32 @@ function profileIcon(g, x, y, color) {
   stroke(g, color, 1.9);
 }
 
+/* Floating white pill tab bar; the active tab sits on a light-grey pill and turns teal. */
 function tabBar(g, active) {
+  g.save();
+  g.shadowColor = "rgba(20, 50, 60, 0.12)";
+  g.shadowBlur = 18;
+  g.shadowOffsetY = 4;
   rr(g, 64, 775, 266, 60, 30);
-  g.fillStyle = "#2b2c2d";
+  g.fillStyle = "#ffffff";
   g.fill();
+  g.restore();
+  rr(g, 64.5, 775.5, 265, 59, 29.5);
+  g.strokeStyle = C.line;
+  g.lineWidth = 1;
+  g.stroke();
   const xs = { Home: 112, Chat: 197, Profile: 282 };
-  rr(g, xs[active] - 46, 779, 92, 52, 26);
-  g.fillStyle = "#1c1d1e";
+  rr(g, xs[active] - 44, 781, 88, 48, 24);
+  g.fillStyle = "#eceeee";
   g.fill();
-  const col = (name) => (name === active ? C.accent : "#ffffff");
+  const col = (name) => (name === active ? C.teal : "#1b1d1e");
   homeIcon(g, xs.Home, 797, col("Home"), active === "Home");
   chatIcon(g, xs.Chat, 797, col("Chat"), active === "Chat");
   profileIcon(g, xs.Profile, 797, col("Profile"));
-  Object.entries(xs).forEach(([name, x]) => text(g, name, x, 823, 11.5, col(name), 400, "center"));
+  Object.entries(xs).forEach(([name, x]) => text(g, name, x, 823, 11.5, col(name), name === active ? 600 : 400, "center"));
 }
 
-/* ---------- Home: "Wearable data" ---------- */
+/* ---------- icons ---------- */
 
 const iconPainters = {
   moon(g, x, y, c) {
@@ -301,64 +351,141 @@ const iconPainters = {
   },
 };
 
+
 const wearableCards = [
-  { icon: "moon", color: "#5ac8fa", label: "Sleep", value: "–", sub: "Last night" },
-  { icon: "walk", color: "#3a8ef6", label: "Daily Steps", value: "7,584", sub: "steps" },
+  { icon: "moon", color: C.brand, label: "Sleep", value: "9h 40m", sub: "Last night" },
+  { icon: "walk", color: "#3a8ef6", label: "Daily Steps", value: "498", sub: "steps" },
   { icon: "heart", color: "#ff3b30", label: "Heart Rate", value: "–", sub: "Resting" },
   { icon: "flame", color: "#ff9f0a", label: "Activity", value: "239 kcal", sub: "Active energy" },
   { icon: "stopwatch", color: "#ff9f0a", label: "Exercise", value: "32 min", sub: "So far today" },
   { icon: "route", color: "#ff9f0a", label: "Distance", value: "5.3 km", sub: "Walking + running" },
-  { icon: "stairs", color: "#ff9f0a", label: "Flights", value: "8", sub: "Climbed today" },
-  { icon: "stand", color: "#ff9f0a", label: "Stand hours", value: "5 h", sub: "Today" },
 ];
 
-function drawHome(g) {
+function lightning(g, x, y, c) {
+  g.beginPath();
+  g.moveTo(x + 1.5, y - 7);
+  g.lineTo(x - 4, y + 1);
+  g.lineTo(x, y + 1);
+  g.lineTo(x - 1.5, y + 7);
+  g.lineTo(x + 4, y - 1);
+  g.lineTo(x, y - 1);
+  g.closePath();
+  g.fillStyle = c;
+  g.fill();
+}
+
+function ring(g, cx, cy, value, track, arc, icon, label) {
+  g.beginPath();
+  g.arc(cx, cy, 31, 0, Math.PI * 2);
+  stroke(g, track, 7);
+  if (value > 0) {
+    g.beginPath();
+    g.arc(cx, cy, 31, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * value) / 100);
+    stroke(g, arc, 7);
+  }
+  icon(cx, cy - 11);
+  text(g, String(value), cx, cy + 15, 19, C.text, 600, "center");
+  text(g, label, cx, cy + 58, 12.8, C.muted, 400, "center");
+}
+
+function drawHome(g, avatar) {
   g.fillStyle = C.bg;
   g.fillRect(0, 0, SCREEN_PT_W, SCREEN_PT_H);
 
-  // Readiness card (scrolled so its top sits under the status bar)
-  rr(g, 16, 30, 361, 122, 16);
-  g.fillStyle = C.card;
+  // Deep-teal header with a faint wave line
+  const headline = wrap(g, "A rest day may suit you. Your recovery is lower than usual.", 24, 600, 330);
+  const lineTop = 186;
+  const pillY = lineTop + (headline.length - 1) * 30 + 24;
+  const headerBottom = pillY + 46 + 20;
+  g.save();
+  rr(g, 0, -40, SCREEN_PT_W, headerBottom + 40, 28);
+  g.fillStyle = C.teal;
   g.fill();
-  g.strokeStyle = C.cardLine;
-  g.lineWidth = 1;
-  g.stroke();
-  text(g, "No readiness today", 196.5, 93, 15.5, C.text, 600, "center");
-  text(g, "Your watch sent no heart data overnight. Wear it to bed to", 196.5, 113, 12.2, C.muted, 400, "center");
-  text(g, "get a score tomorrow.", 196.5, 129, 12.2, C.muted, 400, "center");
-
-  text(g, "Wearable data", 16, 206, 19.5, C.text, 400);
-  // refresh icon
   g.beginPath();
-  g.arc(351, 199, 9, -0.35 * Math.PI, 1.45 * Math.PI);
-  stroke(g, C.accent, 1.8);
-  g.beginPath();
-  g.moveTo(355, 187);
-  g.lineTo(357, 192.5);
-  g.lineTo(351.5, 193.5);
-  stroke(g, C.accent, 1.8);
+  for (let x = 0; x <= SCREEN_PT_W; x += 4) {
+    const y = 128 + Math.sin(x / 38) * 9 + Math.sin(x / 17) * 3;
+    if (x === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.globalAlpha = 0.16;
+  stroke(g, "#ffffff", 1.2);
+  g.restore();
 
-  wearableCards.forEach((card, i) => {
-    const x = i % 2 === 0 ? 16 : 205;
-    const y = 243 + Math.floor(i / 2) * 133;
-    rr(g, x, y, 172, 116, 15);
-    g.fillStyle = C.card;
-    g.fill();
-    g.strokeStyle = C.cardLine;
-    g.lineWidth = 1;
-    g.stroke();
-    iconPainters[card.icon](g, x + 24, y + 25, card.color);
-    text(g, card.label, x + 42, y + 30, 13.2, C.accent, 400);
-    chevron(g, x + 154, y + 25);
-    text(g, card.value, x + 15, y + 70, 22.5, "#ffffff", 600);
-    text(g, card.sub, x + 15, y + 100, 13, "#c9cccd", 400);
-  });
-
-  statusBar(g, "20:34", "93", C.homeBar);
-  tabBar(g, "Home");
-  rr(g, 126, 841, 141, 5, 2.5);
+  // Logo badge and Numi
+  rr(g, 16, 58, 92, 32, 16);
   g.fillStyle = "#ffffff";
   g.fill();
+  text(g, "NEM", 30, 80, 15.5, "#111314", 600);
+  const nemW = g.measureText("NEM ").width;
+  text(g, "AI", 30 + nemW, 80, 15.5, C.brand, 400);
+  if (avatar) g.drawImage(avatar, 292, 50, 82, 92);
+
+  text(g, "Good afternoon, Oatty.", 18, 156, 15, "rgba(255,255,255,0.86)", 400);
+  headline.forEach((line, i) => text(g, line, 18, lineTop + i * 30, 24, "#ffffff", 600));
+
+  // "Ask about my day" search pill
+  rr(g, 16, pillY, 361, 46, 23);
+  g.fillStyle = "#ffffff";
+  g.fill();
+  g.beginPath();
+  g.arc(39, pillY + 21, 6.5, 0, Math.PI * 2);
+  g.moveTo(44, pillY + 26);
+  g.lineTo(49, pillY + 31);
+  stroke(g, C.teal, 2);
+  text(g, "Ask about my day", 60, pillY + 28.5, 15, C.teal, 600);
+  chevron(g, 356, pillY + 23);
+
+  // Health notices
+  const noticeY = headerBottom + 14;
+  card(g, 16, noticeY, 361, 58, 18);
+  g.beginPath();
+  g.arc(38, noticeY + 29, 10, 0, Math.PI * 2);
+  g.fillStyle = "#34c759";
+  g.fill();
+  g.beginPath();
+  g.moveTo(33.5, noticeY + 29);
+  g.lineTo(37, noticeY + 32.5);
+  g.lineTo(43, noticeY + 25.5);
+  stroke(g, "#ffffff", 2);
+  text(g, "No health notices near you.", 58, noticeY + 25, 12.8, C.text, 400);
+  text(g, "Air quality moderate.", 58, noticeY + 42, 12.8, C.muted, 400);
+  text(g, "Show", 348, noticeY + 34, 13.5, C.teal, 600, "right");
+  chevronDown(g, 358, noticeY + 29, C.teal);
+
+  // Readiness / Recovery / Strain rings
+  const ringsY = noticeY + 72;
+  card(g, 16, ringsY, 361, 132, 22);
+  const cy = ringsY + 52;
+  ring(g, 78, cy, 39, "#f5ead0", "#c99028", (x, y) => lightning(g, x, y, "#c99028"), "Readiness");
+  ring(g, 196.5, cy, 13, "#f8e1d5", "#c4572f", (x, y) => iconPainters.moon(g, x, y, "#c4572f"), "Recovery");
+  ring(g, 315, cy, 0, "#d9e9f3", C.teal, (x, y) => iconPainters.flame(g, x, y, C.teal), "Strain");
+
+  // Wearable data
+  const headY = ringsY + 132 + 38;
+  text(g, "Wearable data", 18, headY, 19.5, C.text, 400);
+  g.beginPath();
+  g.arc(353, headY - 7, 9, -0.35 * Math.PI, 1.45 * Math.PI);
+  stroke(g, C.teal, 1.8);
+  g.beginPath();
+  g.moveTo(357, headY - 19);
+  g.lineTo(359, headY - 13.5);
+  g.lineTo(353.5, headY - 12.5);
+  stroke(g, C.teal, 1.8);
+
+  wearableCards.forEach((item, i) => {
+    const x = i % 2 === 0 ? 16 : 205;
+    const y = headY + 18 + Math.floor(i / 2) * 118;
+    card(g, x, y, 172, 104, 20);
+    iconPainters[item.icon](g, x + 24, y + 25, item.color);
+    text(g, item.label, x + 42, y + 30, 13.2, C.text, 400);
+    chevron(g, x + 154, y + 25);
+    text(g, item.value, x + 15, y + 66, 22.5, C.text, 600);
+    text(g, item.sub, x + 15, y + 90, 12.5, C.muted, 400);
+  });
+
+  statusBar(g, "16:42", "93", "#ffffff", C.teal);
+  tabBar(g, "Home");
+  homeIndicator(g);
 }
 
 /* ---------- Chat ---------- */
@@ -369,26 +496,27 @@ const suggestions = [
   "What should I eat before a workout?",
 ];
 
+const QUESTION = "How can I improve my sleep quality?";
+
 const answer = [
-  { kind: "p", runs: [["Improving sleep quality is crucial for overall health and longevity. Here are several evidence-based strategies you can adopt:", 400]] },
-  { kind: "li", runs: [["Maintain a consistent sleep schedule:", 600], [" Try to go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's natural sleep-wake cycle (circadian rhythm).", 400]] },
-  { kind: "li", runs: [["Create a relaxing bedtime routine:", 600], [" Engage in calming activities before bed, such as reading, taking a warm bath, or listening to soothing music. Avoid stimulating activities like intense exercise or stressful discussions.", 400]] },
-  { kind: "li", runs: [["Optimize your sleep environment:", 600], [" Ensure your bedroom is dark, quiet, and cool. Consider blackout curtains, earplugs, or a white noise machine if needed. The ideal temperature for sleep is typically between 60-67°F (15-19°C).", 400]] },
-  { kind: "li", runs: [["Limit caffeine and alcohol, especially before bed:", 600], [" Caffeine can stay in your system for hours and disrupt sleep. Alcohol might initially make you feel sleepy but can lead to fragmented sleep later in the night.", 400]] },
-  { kind: "li", runs: [["Avoid large meals and sugary snacks close to bedtime:", 600], [" A heavy meal can cause discomfort and indigestion, making it harder to fall asleep. Sugary snacks can lead to blood sugar fluctuations that disturb sleep.", 400]] },
-  { kind: "li", runs: [["Get regular physical activity:", 600], [" Daily exercise can improve sleep quality, but try to finish moderate to vigorous workouts at least a few hours before bedtime.", 400]] },
-  { kind: "li", runs: [["Manage stress:", 600], [" Practice relaxation techniques like meditation, deep breathing exercises, or yoga to reduce stress and anxiety, which can often interfere with sleep.", 400]] },
-  { kind: "li", runs: [["Limit screen time before bed:", 600], [" The blue light emitted by electronic devices (phones, tablets, computers, TVs) can suppress melatonin production, a hormone that helps regulate sleep. Try to avoid screens for at least an hour before sleep.", 400]] },
+  { kind: "p", runs: [["Improving your sleep quality is crucial for overall health and longevity. Based on your recent sleep data, you had approximately 5 hours and 35 minutes of sleep, which is less than the recommended 7-9 hours for adults. Here are some evidence-based strategies to help you improve your sleep:", 400]] },
+  { kind: "li", runs: [["Maintain a Consistent Sleep Schedule:", 600], [" Try to go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's natural sleep-wake cycle (circadian rhythm).", 400]] },
+  { kind: "li", runs: [["Create a Relaxing Bedtime Routine:", 600], [" Wind down before bed with activities like reading, taking a warm bath, or listening to calming music. Avoid stimulating activities like intense exercise or stressful discussions.", 400]] },
+  { kind: "li", runs: [["Optimize Your Sleep Environment:", 600], [" Make sure your bedroom is dark, quiet, and cool. Consider using blackout curtains, earplugs, or a white noise machine if needed. The ideal temperature for sleep is typically between 60-67°F (15-19°C).", 400]] },
+  { kind: "li", runs: [["Manage Stress:", 600], [" Practice relaxation techniques such as meditation, deep breathing exercises, or yoga to help calm your mind before sleep.", 400]] },
+  { kind: "li", runs: [["Get Natural Light Exposure:", 600], [" Exposing yourself to natural light, especially in the morning, helps reinforce your circadian rhythm.", 400]] },
+  { kind: "p", runs: [["Aim to gradually extend your sleep duration to reach the recommended 7-9 hours per night. If you consistently struggle with sleep despite these changes, it might be beneficial to consult a healthcare professional to rule out underlying sleep disorders.", 400]] },
 ];
 
-const ANSWER_SIZE = 15.2;
-const LINE_H = 23.4;
+const ANSWER_SIZE = 14.6;
+const LINE_H = 22.4;
 const BUBBLE_X = 16;
-const BUBBLE_W = 300;
-const TEXT_X = BUBBLE_X + 15;
-const LI_X = BUBBLE_X + 55;
-const BULLET_X = BUBBLE_X + 37;
-const ANSWER_TOP = 186;
+const BUBBLE_W = 361;
+const TEXT_X = BUBBLE_X + 16;
+const LI_X = BUBBLE_X + 40;
+const BULLET_X = BUBBLE_X + 26;
+const QUESTION_TOP = 128;
+const ANSWER_TOP = 222;
 const CONTENT_TOP = 112; // below the header
 const CONTENT_BOTTOM = 626; // top of the input panel
 
@@ -397,7 +525,7 @@ function layoutAnswer(g) {
   const lines = [];
   answer.forEach((block, bi) => {
     const x = block.kind === "li" ? LI_X : TEXT_X;
-    const maxW = BUBBLE_X + BUBBLE_W - 14 - x;
+    const maxW = BUBBLE_X + BUBBLE_W - 16 - x;
     const words = [];
     block.runs.forEach(([str, weight]) => {
       str.split(/(?<= )/).forEach((w) => w && words.push([w, weight]));
@@ -405,7 +533,7 @@ function layoutAnswer(g) {
     let line = [];
     let width = 0;
     const flush = (first) => {
-      lines.push({ x, segs: line, bullet: block.kind === "li" && first, gapBefore: first && bi > 0 ? (block.kind === "li" && answer[bi - 1].kind === "li" ? 0 : 10) : 0 });
+      lines.push({ x, segs: line, bullet: block.kind === "li" && first, gapBefore: first && bi > 0 ? 10 : 0 });
       line = [];
       width = 0;
     };
@@ -435,47 +563,58 @@ function layoutAnswer(g) {
 }
 
 function chatHeader(g, showNew) {
-  rr(g, 17, 61, 86, 43, 21.5);
-  g.fillStyle = C.pill;
-  g.fill();
-  text(g, "History", 60, 89, 15.5, C.accent, 600, "center");
-  text(g, "Chat", 196.5, 91, 18.5, C.title, 400, "center");
+  card(g, 17, 61, 92, 43, 21.5);
+  text(g, "History", 63, 88.5, 15.5, C.teal, 600, "center");
+  text(g, "Chat", 196.5, 90, 18.5, C.teal, 400, "center");
   if (showNew > 0) {
     g.save();
     g.globalAlpha *= showNew;
-    rr(g, 313, 61, 66, 43, 21.5);
-    g.fillStyle = C.pill;
-    g.fill();
-    text(g, "New", 346, 89, 15.5, C.accent, 600, "center");
+    card(g, 309, 61, 68, 43, 21.5);
+    text(g, "New", 343, 88.5, 15.5, C.teal, 600, "center");
     g.restore();
   }
 }
 
 function chatPanel(g) {
-  g.fillStyle = C.panel;
-  g.fillRect(0, CONTENT_BOTTOM, SCREEN_PT_W, SCREEN_PT_H - CONTENT_BOTTOM);
-  g.fillStyle = "#262728";
-  g.fillRect(0, CONTENT_BOTTOM, SCREEN_PT_W, 1);
-  iconPainters.heart(g, 23, 653, C.accent);
-  text(g, "Health data on", 38, 658, 12.5, "#c6c9cb", 400);
-  text(g, "Change", 379, 659, 15.5, C.accent, 600, "right");
-  rr(g, 16, 678, 363, 43, 21.5);
-  g.strokeStyle = C.outline;
-  g.lineWidth = 1.2;
-  g.stroke();
-  text(g, "Ask about your health", 32, 705, 15.5, "#8d9193", 400);
-  g.beginPath();
-  g.moveTo(357, 708);
-  g.lineTo(357, 692);
-  g.moveTo(351, 698);
-  g.lineTo(357, 692);
-  g.lineTo(363, 698);
-  stroke(g, "#45484a", 1.8);
-  text(g, "NEM AI gives suggestions, not medical advice.", 196.5, 741, 10.8, "#8a8d8f", 400, "center");
-  tabBar(g, "Chat");
-  rr(g, 126, 841, 141, 5, 2.5);
   g.fillStyle = "#ffffff";
+  g.fillRect(0, CONTENT_BOTTOM, SCREEN_PT_W, SCREEN_PT_H - CONTENT_BOTTOM);
+  g.fillStyle = C.line;
+  g.fillRect(0, CONTENT_BOTTOM, SCREEN_PT_W, 1);
+  iconPainters.heart(g, 23, 653, C.teal);
+  text(g, "Health data on", 38, 658, 12.5, C.muted, 400);
+  text(g, "Change", 377, 659, 15, C.teal, 600, "right");
+  // photo button
+  rr(g, 16, 676, 44, 44, 14);
+  g.fillStyle = C.mint;
   g.fill();
+  rr(g, 28, 689, 20, 17, 4);
+  stroke(g, C.teal, 1.7);
+  g.beginPath();
+  g.moveTo(30, 704);
+  g.lineTo(36, 697);
+  g.lineTo(40, 701);
+  g.lineTo(43, 698);
+  g.lineTo(46, 704);
+  stroke(g, C.teal, 1.5);
+  g.beginPath();
+  g.arc(42, 693.5, 1.8, 0, Math.PI * 2);
+  g.fillStyle = C.teal;
+  g.fill();
+  // input
+  rr(g, 68, 676, 309, 44, 22);
+  g.fillStyle = C.field;
+  g.fill();
+  text(g, "Ask about your health", 86, 703, 15, C.faint, 400);
+  g.beginPath();
+  g.moveTo(355, 706);
+  g.lineTo(355, 690);
+  g.moveTo(349, 696);
+  g.lineTo(355, 690);
+  g.lineTo(361, 696);
+  stroke(g, "#a3a8aa", 1.8);
+  text(g, "NEM AI gives suggestions, not medical advice.", 196.5, 744, 10.8, C.faint, 400, "center");
+  tabBar(g, "Chat");
+  homeIndicator(g);
 }
 
 function chatIdle(g, alpha) {
@@ -485,28 +624,23 @@ function chatIdle(g, alpha) {
   text(g, "Hello, Oatty", 196.5, 150, 18.5, C.text, 400, "center");
   text(g, "Ask about your sleep, activity, or anything", 196.5, 179, 14.2, C.muted, 400, "center");
   text(g, "else about your health.", 196.5, 198, 14.2, C.muted, 400, "center");
-  text(g, "PICK UP WHERE YOU LEFT OFF", 28, 253, 11, "#b0b3b5", 400, "left", 0.4);
-  text(g, "See all", 341, 254, 14.5, C.accent, 600, "right");
-  chevron(g, 351, 249, C.accent);
+  text(g, "PICK UP WHERE YOU LEFT OFF", 28, 253, 11, C.faint, 400, "left", 0.4);
+  text(g, "See all", 341, 254, 14.5, C.teal, 600, "right");
+  chevron(g, 351, 249, C.teal);
   const cards = [
     { x: 24, lines: ["How can I", "improve my…"], sub: "Started 34 seconds ago" },
     { x: 205, lines: ["นอนไม่พอ มี", "โอกาสให้ผมเจ็บ…"], sub: "Started 2 days ago" },
   ];
-  cards.forEach((card) => {
-    rr(g, card.x, 277, 167, 132, 14);
-    g.fillStyle = "#232526";
-    g.fill();
-    chatIcon(g, card.x + 26, 303, C.accent, false);
-    text(g, card.lines[0], card.x + 16, 346, 15.5, C.text, 600);
-    text(g, card.lines[1], card.x + 16, 368, 15.5, C.text, 600);
-    text(g, card.sub, card.x + 16, 392, 11.2, "#9b9fa1", 400);
+  cards.forEach((item) => {
+    card(g, item.x, 277, 165, 132, 18);
+    chatIcon(g, item.x + 26, 303, C.teal, false);
+    text(g, item.lines[0], item.x + 16, 346, 15.5, C.text, 600);
+    text(g, item.lines[1], item.x + 16, 368, 15.5, C.text, 600);
+    text(g, item.sub, item.x + 16, 392, 11.2, C.muted, 400);
   });
   suggestions.forEach((s, i) => {
     const y = 449 + i * 51;
-    rr(g, 24, y, 347, 42, 21);
-    g.strokeStyle = C.outline;
-    g.lineWidth = 1.2;
-    g.stroke();
+    card(g, 24, y, 346, 42, 21);
     text(g, s, 40, y + 27, 14.6, C.text, 600);
   });
   g.restore();
@@ -516,19 +650,20 @@ function userBubble(g, y, alpha) {
   if (alpha <= 0) return;
   g.save();
   g.globalAlpha *= alpha;
-  g.beginPath();
-  const x = 78;
-  const w = SCREEN_PT_W - x;
-  const h = 43;
-  g.moveTo(x + 21.5, y);
-  g.lineTo(x + w, y);
-  g.lineTo(x + w, y + h);
-  g.lineTo(x + 21.5, y + h);
-  g.arc(x + 21.5, y + h / 2, h / 2, Math.PI / 2, Math.PI * 1.5);
-  g.closePath();
-  g.fillStyle = C.bubble;
+  g.font = font(15, 400);
+  const w = g.measureText(QUESTION).width + 34;
+  const x = 377 - w;
+  rr(g, x, y, w, 46, 23);
+  g.fillStyle = C.teal;
   g.fill();
-  text(g, "How can I improve my sleep quality?", x + 16, y + 28, 15.2, C.bubbleText, 400);
+  text(g, QUESTION, x + 17, y + 29, 15, "#ffffff", 400);
+  // "Sent: your health data"
+  g.font = font(11.5, 600);
+  const pw = g.measureText("Sent: your health data").width + 22;
+  rr(g, 377 - pw, y + 54, pw, 24, 12);
+  g.fillStyle = C.mint;
+  g.fill();
+  text(g, "Sent: your health data", 377 - pw / 2, y + 70, 11.5, C.mintText, 600, "center");
   g.restore();
 }
 
@@ -536,25 +671,58 @@ function typingRow(g, y, alpha, t, avatar) {
   if (alpha <= 0) return;
   g.save();
   g.globalAlpha *= alpha;
-  if (avatar) g.drawImage(avatar, 18, y, 33, 37);
   g.beginPath();
-  g.ellipse(58, y + 2, 5, 3.5, 0, 0, Math.PI * 2);
-  g.fillStyle = "#4a4d4f";
+  g.arc(36, y + 19, 18, 0, Math.PI * 2);
+  g.fillStyle = C.mint;
   g.fill();
-  rr(g, 72, y + 1, 246, 36, 18);
-  g.fillStyle = "#1f2122";
-  g.fill();
-  g.strokeStyle = "#2c2e30";
-  g.lineWidth = 1;
-  g.stroke();
+  if (avatar) g.drawImage(avatar, 24, y + 6, 24, 27);
+  card(g, 62, y + 1, 92, 36, 18);
   for (let i = 0; i < 3; i += 1) {
     // a slow wave across the three dots (no hopping)
-    const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 - i * 0.9));
+    const a = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 3 - i * 0.9));
     g.beginPath();
-    g.arc(91 + i * 10, y + 19, 3.1, 0, Math.PI * 2);
-    g.fillStyle = `rgba(79,195,224,${a.toFixed(3)})`;
+    g.arc(92 + i * 11, y + 19, 3.2, 0, Math.PI * 2);
+    g.fillStyle = `rgba(28,111,140,${a.toFixed(3)})`;
     g.fill();
   }
+  g.restore();
+}
+
+/* Thumbs up, thumbs down and copy, in grey outline, under a finished answer. */
+function feedbackRow(g, y, alpha) {
+  if (alpha <= 0) return;
+  g.save();
+  g.globalAlpha *= alpha;
+  const thumb = (x, down) => {
+    g.save();
+    g.translate(x, y);
+    if (down) g.scale(1, -1);
+    g.beginPath();
+    g.moveTo(-7, -1);
+    g.lineTo(-7, 8);
+    g.moveTo(-4, 8);
+    g.lineTo(5, 8);
+    g.quadraticCurveTo(8, 8, 8, 5);
+    g.lineTo(8.5, 0);
+    g.quadraticCurveTo(8.5, -3, 5.5, -3);
+    g.lineTo(1, -3);
+    g.lineTo(2, -7);
+    g.quadraticCurveTo(2, -9.5, -0.5, -9.5);
+    g.lineTo(-4, -1);
+    g.lineTo(-4, 8);
+    stroke(g, "#8f9496", 1.6);
+    g.restore();
+  };
+  thumb(28, false);
+  thumb(56, true);
+  rr(g, 78, y - 7, 11, 13, 2.5);
+  stroke(g, "#8f9496", 1.6);
+  g.beginPath();
+  g.moveTo(82, y - 10);
+  g.lineTo(91, y - 10);
+  g.quadraticCurveTo(93, y - 10, 93, y - 8);
+  g.lineTo(93, y + 2);
+  stroke(g, "#8f9496", 1.6);
   g.restore();
 }
 
@@ -567,7 +735,7 @@ const T = {
   send: 0.8,
   typing: 1.9,
   linesPerSecond: 5.2,
-  hold: 1.6,
+  hold: 1.8,
   toHome: 1.1,
 };
 
@@ -626,11 +794,13 @@ export function createPhoneScreen() {
     const sendK = easeOut((time - sendAt) / T.send);
     const shown = Math.max(0, (time - answerAt) * T.linesPerSecond);
     const answerK = smooth((time - answerAt) / 0.6);
+    const doneK = smooth((shown - lines.length) / 2);
 
     // Scrollable conversation area
-    const bubbleTop = ANSWER_TOP;
+    const cardTop = ANSWER_TOP;
     const visibleBottom = CONTENT_BOTTOM - 18;
-    const revealedBottom = bubbleTop + 15 + Math.min(shown, lines.length) / lines.length * height + 14;
+    const revealedH = (Math.min(shown, lines.length) / lines.length) * height;
+    const revealedBottom = cardTop + 16 + revealedH + 16 + doneK * 44;
     const scroll = Math.max(0, revealedBottom - visibleBottom);
 
     g.save();
@@ -640,29 +810,23 @@ export function createPhoneScreen() {
     g.translate(0, -scroll);
 
     chatIdle(g, 1 - smooth((time - sendAt) / (T.send * 0.7)));
-    userBubble(g, 130 + (1 - sendK) * 14, sendK);
-    typingRow(g, 188, smooth((time - typingAt) / 0.4) * (1 - answerK), time, avatar);
+    userBubble(g, QUESTION_TOP + (1 - sendK) * 14, sendK);
+    typingRow(g, cardTop, smooth((time - typingAt) / 0.4) * (1 - answerK), time, avatar);
 
     if (answerK > 0) {
       g.save();
       g.globalAlpha *= answerK;
-      const fullH = Math.min(shown, lines.length) / lines.length * height;
-      rr(g, BUBBLE_X, bubbleTop, BUBBLE_W, fullH + 30, 16);
-      g.fillStyle = "#1f2021";
-      g.fill();
-      g.strokeStyle = "#303234";
-      g.lineWidth = 1;
-      g.stroke();
+      card(g, BUBBLE_X, cardTop, BUBBLE_W, revealedH + 32, 20);
       lines.forEach((line, i) => {
         if (i >= shown + 1) return;
         const k = Math.min(1, shown - i);
         if (k <= 0) return;
-        const y = bubbleTop + 15 + line.y + 17 + (1 - k) * 4;
+        const y = cardTop + 16 + line.y + 16 + (1 - k) * 4;
         g.save();
         g.globalAlpha *= k;
         if (line.bullet) {
           g.beginPath();
-          g.arc(BULLET_X, y - 5, 2.4, 0, Math.PI * 2);
+          g.arc(BULLET_X, y - 5, 2.3, 0, Math.PI * 2);
           g.fillStyle = C.text;
           g.fill();
         }
@@ -674,6 +838,7 @@ export function createPhoneScreen() {
         g.restore();
       });
       g.restore();
+      feedbackRow(g, cardTop + revealedH + 32 + 24, doneK);
     }
     g.restore();
 
@@ -682,7 +847,7 @@ export function createPhoneScreen() {
     g.fillRect(0, 0, SCREEN_PT_W, CONTENT_TOP);
     chatHeader(g, smooth((time - answerAt) / 0.6));
     chatPanel(g);
-    statusBar(g, "21:03", "94", null);
+    statusBar(g, "16:43", "93", "#111314", C.bg);
     g.restore();
   }
 
@@ -692,16 +857,16 @@ export function createPhoneScreen() {
    */
   function draw(seconds, { reducedMotion = false } = {}) {
     if (reducedMotion) {
-      if (lastKey === "static") return false;
+      const key = avatar ? "static+" : "static";
+      if (lastKey === key) return false;
       g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-      drawHome(g);
-      lastKey = "static";
+      drawHome(g, avatar);
+      lastKey = key;
       return true;
     }
     const L = loopLength();
     const t = ((seconds % L) + L) % L;
-    const chatStart = T.home;
-    const chatTime = t - chatStart - T.toChat; // 0 when the chat is fully shown
+    const chatTime = t - T.home - T.toChat; // 0 when the chat is fully shown
     const homeOut = smooth((t - T.home) / T.toChat);
     const homeIn = smooth((t - (L - T.toHome)) / T.toHome);
 
@@ -709,22 +874,21 @@ export function createPhoneScreen() {
     let key;
     if (t < T.home) key = "home";
     else if (chatTime >= 0 && chatTime < T.idle) key = "idle";
-    else if (t >= L - T.toHome - T.hold && t < L - T.toHome) key = "hold";
     else key = `a${Math.floor(t * 30)}`;
     if (key === lastKey) return false;
     lastKey = key;
 
     g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     if (t < T.home) {
-      drawHome(g);
+      drawHome(g, avatar);
     } else if (t < T.home + T.toChat) {
-      drawHome(g);
+      drawHome(g, avatar);
       drawChat(0, homeOut);
     } else if (t >= L - T.toHome) {
       drawChat(chatTime, 1);
       g.save();
       g.globalAlpha = homeIn;
-      drawHome(g);
+      drawHome(g, avatar);
       g.restore();
     } else {
       drawChat(chatTime, 1);
@@ -734,3 +898,4 @@ export function createPhoneScreen() {
 
   return { canvas, draw, ready };
 }
+

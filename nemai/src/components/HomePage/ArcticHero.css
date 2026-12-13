@@ -121,7 +121,7 @@
 .ah-card-distance { --dx: calc(var(--off) + 10px); --dy: -24svh; --tilt: 3deg; --depth: 14; }
 .ah-card-exercise { --dx: calc(var(--off) * -1 - 30px); --dy: 15svh; --tilt: 2deg; --depth: 8; }
 .ah-card-activity { --dx: calc(var(--off) + 70px); --dy: 0svh; --tilt: -2deg; --depth: 12; }
-.ah-card .hero-float-card { width: clamp(170px, 15vw, 215px); box-shadow: 0 24px 50px rgba(24, 80, 96, 0.22); }
+.ah-card .hero-float-card { width: clamp(170px, 15vw, 215px); box-shadow: 0 22px 48px rgba(33, 135, 170, 0.18); }
 
 .ah-cards-grid { display: none; }
 
