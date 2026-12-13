@@ -1,12 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logomark from "../../assets/images/LogogramFullColor.png";
 import DownloadCTA from "./DownloadCTA";
 import MetricCard from "./MetricCard";
-import PhoneCarousel from "./PhoneCarousel";
 import { Line, RevealLines } from "../motion/Motion";
+import HeroDevices from "./HeroDevices";
 import "./ArcticHero.css";
-
-const ArcticHeroScene = lazy(() => import("./ArcticHeroScene"));
 
 
 const cards = [
@@ -58,19 +56,11 @@ function PolarMountains() {
   );
 }
 
-function supportsWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 export default function ArcticHero() {
   const sectionRef = useRef(null);
   const progress = useRef({ target: 0, value: 0, exitTarget: 0, exit: 0 });
-  const [webgl] = useState(supportsWebGL);
+  // Set by HeroDevices: moves the phones for the current eased scroll value.
+  const placeRef = useRef(null);
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -91,7 +81,7 @@ export default function ArcticHero() {
   // Scroll progress through the pinned hero (0 at the top, 1 when the pin releases), and the
   // exit progress after it (0 at the release, 1 once the pinned scene has scrolled out).
   // The raw scroll position is eased every frame, so wheel steps glide instead of jumping,
-  // and the 3D scene and the HTML layers read the same smoothed values.
+  // and the phones and the HTML layers read the same smoothed values.
   useEffect(() => {
     const section = sectionRef.current;
     const track = section.querySelector(".ah-track");
@@ -113,6 +103,7 @@ export default function ArcticHero() {
       if (Math.abs(state.target - state.value) < 0.0004) state.value = state.target;
       if (Math.abs(state.exitTarget - state.exit) < 0.0004) state.exit = state.exitTarget;
       section.style.setProperty("--p", state.value.toFixed(4));
+      placeRef.current?.();
       const settled = state.value === state.target && state.exit === state.exitTarget;
       frame = settled ? 0 : window.requestAnimationFrame(tick);
       if (!frame) last = 0;
@@ -170,7 +161,7 @@ export default function ArcticHero() {
 
 
   return (
-    <section className={`ah-hero ${webgl ? "" : "ah-no-webgl"}`} id="hero" ref={sectionRef}>
+    <section className="ah-hero" id="hero" ref={sectionRef}>
       <div className="ah-track">
         <div className="ah-pin">
           <div className="ah-sky" aria-hidden="true">
@@ -182,21 +173,13 @@ export default function ArcticHero() {
             <img className="ah-mark" src={logomark} alt="" width="1747" height="1481" decoding="async" />
           </div>
 
-          {webgl && (
-            <div
-              className="ah-stage"
-              role="img"
-              aria-label="3D phone showing the NEM AI app home screen with example wearable data and a chat about sleep, with Numi the polar bear beside it"
-            >
-              <Suspense fallback={null}>
-                <ArcticHeroScene
-                  reducedMotion={reducedMotion}
-                  active={active}
-                  progress={progress}
-                />
-              </Suspense>
-            </div>
-          )}
+          <div
+            className="ah-stage"
+            role="img"
+            aria-label="3D phone showing the NEM AI app home screen with example wearable data and a chat about sleep, with Numi the polar bear beside it"
+          >
+            <HeroDevices reducedMotion={reducedMotion} active={active} progress={progress} placeRef={placeRef} />
+          </div>
 
           <div className="ah-copy">
             <RevealLines as="h1" className="ah-title" instant delay={180}>
@@ -212,12 +195,6 @@ export default function ArcticHero() {
               </div>
             </div>
           </div>
-
-          {!webgl && (
-            <div className="ah-fallback-phone">
-              <PhoneCarousel />
-            </div>
-          )}
 
           <div className="ah-cards">
             {cards.map((card, index) => (

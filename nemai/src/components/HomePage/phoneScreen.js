@@ -11,7 +11,6 @@ import "@fontsource/inter/latin-700.css";
 
 export const SCREEN_PT_W = 393;
 export const SCREEN_PT_H = 852;
-const SCALE = 3;
 const FONT = '"Prometo", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif';
 
 const C = {
@@ -776,7 +775,10 @@ const easeOut = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
  * mode "chat": only the Chat sequence, easing back to the empty chat (front phone).
  * mode "home": the Home screen, static (back phone).
  */
-export function createPhoneScreen({ mode = "loop" } = {}) {
+// scale: canvas pixels per point. 3 is the native panel; a DOM phone passes its own display
+// density so the browser never has to shrink a much larger bitmap (which blurs small text).
+export function createPhoneScreen({ mode = "loop", scale = 3 } = {}) {
+  const SCALE = scale;
   const canvas = document.createElement("canvas");
   canvas.width = SCREEN_PT_W * SCALE;
   canvas.height = SCREEN_PT_H * SCALE;
