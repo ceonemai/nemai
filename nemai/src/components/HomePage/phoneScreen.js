@@ -765,12 +765,16 @@ export function createPhoneScreen({ mode = "loop" } = {}) {
     avatar = avatarImage;
     lastKey = "";
   };
+  const avatarReady = new Promise((resolve) => {
+    avatarImage.addEventListener("load", resolve, { once: true });
+    avatarImage.addEventListener("error", resolve, { once: true });
+  });
   avatarImage.src = `${import.meta.env.BASE_URL}numi/Numi_1.png`;
 
-  const ready = (document.fonts?.load
-    ? Promise.all([document.fonts.load(font(16, 400)), document.fonts.load(font(16, 600))]).catch(() => {})
-    : Promise.resolve()
-  ).then(() => {
+  const fontsReady = document.fonts?.load
+    ? Promise.all([document.fonts.load(font(16, 400)), document.fonts.load(font(16, 600)), document.fonts.ready]).catch(() => {})
+    : Promise.resolve();
+  const ready = Promise.all([fontsReady, avatarReady]).then(() => {
     layout = null;
     lastKey = "";
   });
@@ -927,6 +931,12 @@ export function createPhoneScreen({ mode = "loop" } = {}) {
     return true;
   }
 
-  return { canvas, draw, ready };
+  // Forget what was drawn, so the next draw() paints the screen again.
+  const invalidate = () => {
+    layout = null;
+    lastKey = "";
+  };
+
+  return { canvas, draw, ready, invalidate };
 }
 

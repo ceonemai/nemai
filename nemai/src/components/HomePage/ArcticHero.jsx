@@ -158,9 +158,11 @@ export default function ArcticHero() {
           <div className="ah-copy">
             <RevealLines as="h1" className="ah-title" instant delay={180}>
               <Line>Your Personal Health AI</Line>
+            </RevealLines>
+            <RevealLines as="p" className="ah-sub" instant delay={320}>
               <Line><em>Your health, understood.</em></Line>
             </RevealLines>
-            <p>Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
+            <p className="ah-desc">Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
             <div className="ah-actions">
               <div className="ah-cta">
                 <DownloadCTA placement="hero" />

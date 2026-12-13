@@ -10,12 +10,13 @@ import { createPhoneScreen, SCREEN_PT_W, SCREEN_PT_H } from "./phoneScreen";
  * Two phones, proportioned like a modern flagship handset (~19.5:9 display, thin even bezels,
  * continuous-curvature corners, pill cut-out). Generic hardware only: no logos or branding.
  */
+// 6.1" flagship body, 71.5 x 149.6 x 8.25 mm, scaled so the width is 1.46 units.
 const PHONE_W = 1.46;
-const PHONE_H = 3.02;
-const PHONE_D = 0.16;
-const EDGE = 0.034; // rounded metal edge (bevel) around the frame
-const BEZEL = 0.042; // black border between glass edge and display
-const CORNER = 0.27; // squircle corner size of the body
+const PHONE_H = PHONE_W * (149.6 / 71.5);
+const PHONE_D = PHONE_W * (8.25 / 71.5);
+const EDGE = 0.02; // rounded lip where the flat titanium band meets the glass
+const BEZEL = 0.028; // thin, even black border between glass edge and display
+const CORNER = 0.2; // body corner radius, ~13.7% of the width
 const GLASS_W = PHONE_W - EDGE * 2;
 const GLASS_H = PHONE_H - EDGE * 2;
 const SCREEN_W = GLASS_W - BEZEL * 2;
@@ -28,7 +29,7 @@ const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
 /* Rounded rectangle with superellipse ("squircle") corners: curvature eases in instead of
    switching abruptly from straight edge to circular arc. n = 2 gives ordinary round corners. */
-function squircleShape(width, height, radius, n = 5, segments = 18) {
+function squircleShape(width, height, radius, n = 4, segments = 18) {
   const hw = width / 2;
   const hh = height / 2;
   const r = Math.min(radius, hw, hh);
@@ -69,7 +70,7 @@ function bodyGeometry() {
     bevelEnabled: true,
     bevelThickness: EDGE,
     bevelSize: EDGE,
-    bevelSegments: 6,
+    bevelSegments: 5,
   });
   geometry.translate(0, 0, -depth / 2);
   geometry.computeVertexNormals();
@@ -204,19 +205,21 @@ function SoftAurora({ reducedMotion, progress }) {
 const worldQuat = new THREE.Quaternion();
 const worldEuler = new THREE.Euler();
 
-const FRAME = { color: "#d3d6da", metalness: 1, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.2 };
+// Light blue-silver titanium, like the reference.
+const FRAME = { color: "#c9d1dc", metalness: 1, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25 };
 
-function SideButton({ x, y, length }) {
+function SideButton({ x, y, length, flush = false }) {
+  // Keys stand slightly proud of the band; the camera key sits nearly flush and reads darker.
   return (
-    <RoundedBox args={[0.026, length, 0.052]} radius={0.011} smoothness={4} position={[x, y, 0]}>
-      <meshPhysicalMaterial {...FRAME} color="#c9ccd1" roughness={0.26} />
+    <RoundedBox args={[0.024, length, flush ? 0.06 : 0.07]} radius={0.01} smoothness={4} position={[x + Math.sign(x) * (flush ? -0.004 : 0), y, 0]}>
+      <meshPhysicalMaterial {...FRAME} color={flush ? "#8f99a6" : "#c3ccd8"} roughness={flush ? 0.18 : 0.3} />
     </RoundedBox>
   );
 }
 
 /* A thin polished lip around the cover glass: the chamfered edge that catches the light. */
 function chamferGeometry() {
-  const outer = squircleShape(GLASS_W + 0.05, GLASS_H + 0.05, CORNER - EDGE + 0.025);
+  const outer = squircleShape(GLASS_W + 0.034, GLASS_H + 0.034, CORNER - EDGE + 0.017);
   const inner = squircleShape(GLASS_W - 0.002, GLASS_H - 0.002, CORNER - EDGE - 0.001);
   outer.holes.push(new THREE.Path(inner.getPoints().reverse()));
   return new THREE.ShapeGeometry(outer, 24);
@@ -246,8 +249,12 @@ function useScreenTexture(mode, reducedMotion) {
   useEffect(() => {
     textureRef.current = texture;
     let alive = true;
-    screen.ready.then(() => { if (alive) dirty.current = true; });
-    return () => { alive = false; texture.dispose(); };
+    // Draw again once fonts and Numi are in, and twice more as a safety net, so the
+    // static Home screen never stays empty on a slow first load.
+    const redraw = () => { if (alive) { screen.invalidate(); dirty.current = true; } };
+    screen.ready.then(redraw);
+    const timers = [setTimeout(redraw, 1200), setTimeout(redraw, 3500)];
+    return () => { alive = false; timers.forEach(clearTimeout); texture.dispose(); };
   }, [screen, texture]);
 
   useFrame(({ clock }) => {
@@ -268,11 +275,16 @@ function Phone({ mode, reducedMotion }) {
   const chamfer = useMemo(() => chamferGeometry(), []);
   const glass = useMemo(() => flatGeometry(GLASS_W - 0.004, GLASS_H - 0.004, CORNER - EDGE - 0.002), []);
   const screen = useMemo(() => flatGeometry(SCREEN_W, SCREEN_H, CORNER - EDGE - BEZEL * 0.9), []);
-  const island = useMemo(() => flatGeometry(0.4, 0.116, 0.058, 2), []);
+  // Dynamic-island-style pill: ~24% of the display width, a lens dot at its right end.
+  const islandW = SCREEN_W * 0.245;
+  const islandH = SCREEN_W * 0.074;
+  const island = useMemo(() => flatGeometry(islandW, islandH, islandH / 2, 2), [islandW, islandH]);
+  const islandY = SCREEN_H / 2 - SCREEN_H * 0.014 - islandH / 2;
   const reflection = useMemo(() => glassReflectionTexture(), []);
   const reflectionMesh = useRef();
   const front = PHONE_D / 2;
-  const side = PHONE_W / 2 + 0.006;
+  const side = PHONE_W / 2 + 0.002;
+  const at = (fromTop) => PHONE_H / 2 - fromTop * PHONE_H; // y for a fraction down from the top
   const bottom = -PHONE_H / 2;
 
   // The sheen slides across the glass as the phone turns, like a real reflection.
@@ -290,21 +302,25 @@ function Phone({ mode, reducedMotion }) {
       <mesh geometry={body}>
         <meshPhysicalMaterial {...FRAME} />
       </mesh>
-      {/* Polished chamfer around the glass */}
+      {/* Polished chamfer around the glass: the crisp bright line along the edge */}
       <mesh geometry={chamfer} position={[0, 0, front + 0.0003]}>
-        <meshPhysicalMaterial color="#eef0f2" metalness={1} roughness={0.1} clearcoat={1} />
+        <meshPhysicalMaterial color="#dce4ee" metalness={1} roughness={0.22} clearcoat={1} clearcoatRoughness={0.1} />
       </mesh>
       {/* Cover glass (black border) */}
       <mesh geometry={glass} position={[0, 0, front + 0.0006]}>
-        <meshPhysicalMaterial color="#040606" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.04} />
+        <meshPhysicalMaterial color="#000000" roughness={0.3} metalness={0} clearcoat={0.25} clearcoatRoughness={0.1} />
       </mesh>
       {/* Display */}
       <mesh geometry={screen} position={[0, 0, front + 0.0012]}>
         <meshBasicMaterial map={map} toneMapped={false} />
       </mesh>
       {/* Pill-shaped camera cut-out */}
-      <mesh geometry={island} position={[0, SCREEN_H / 2 - 0.105, front + 0.0018]}>
+      <mesh geometry={island} position={[0, islandY, front + 0.0018]}>
         <meshBasicMaterial color="#020303" />
+      </mesh>
+      <mesh position={[islandW / 2 - islandH / 2, islandY, front + 0.0021]}>
+        <circleGeometry args={[islandH * 0.26, 24]} />
+        <meshBasicMaterial color="#1b2433" />
       </mesh>
       {/* Glass reflection over everything on the front */}
       <mesh ref={reflectionMesh} geometry={glass} position={[0, 0, front + 0.0026]}>
@@ -312,20 +328,21 @@ function Phone({ mode, reducedMotion }) {
       </mesh>
       {/* Back: frosted silver glass */}
       <mesh geometry={glass} position={[0, 0, -front - 0.0006]} rotation={[0, Math.PI, 0]}>
-        <meshPhysicalMaterial color="#e2e5e8" roughness={0.4} metalness={0.2} clearcoat={1} clearcoatRoughness={0.3} />
+        <meshPhysicalMaterial color="#d3dae3" roughness={0.42} metalness={0.2} clearcoat={1} clearcoatRoughness={0.3} />
       </mesh>
-      {/* Side buttons: power on the right, two volume keys and a small key on the left */}
-      <SideButton x={side} y={0.5} length={0.42} />
-      <SideButton x={-side} y={0.92} length={0.13} />
-      <SideButton x={-side} y={0.62} length={0.26} />
-      <SideButton x={-side} y={0.28} length={0.26} />
+      {/* Left: action key, volume up, volume down. Right: side key, and the camera key lower down. */}
+      <SideButton x={-side} y={at(0.215)} length={PHONE_H * 0.034} />
+      <SideButton x={-side} y={at(0.295)} length={PHONE_H * 0.058} />
+      <SideButton x={-side} y={at(0.37)} length={PHONE_H * 0.058} />
+      <SideButton x={side} y={at(0.335)} length={PHONE_H * 0.1} />
+      <SideButton x={side} y={at(0.635)} length={PHONE_H * 0.06} flush />
       {/* Bottom edge: USB-C port flanked by speaker and microphone holes */}
-      <RoundedBox args={[0.15, 0.03, 0.05]} radius={0.014} smoothness={3} position={[0, bottom + 0.004, 0]}>
+      <RoundedBox args={[0.17, 0.03, 0.06]} radius={0.016} smoothness={3} position={[0, bottom + 0.004, 0]}>
         <meshBasicMaterial color="#060707" />
       </RoundedBox>
-      {[-0.42, -0.37, -0.32, -0.27, -0.22, 0.22, 0.27, 0.32, 0.37, 0.42].map((x) => (
+      {[-0.46, -0.42, -0.38, -0.34, -0.3, -0.26, 0.26, 0.3, 0.34, 0.38, 0.42, 0.46].map((x) => (
         <mesh key={x} position={[x, bottom + 0.004, 0]}>
-          <cylinderGeometry args={[0.012, 0.012, 0.03, 10]} />
+          <cylinderGeometry args={[0.011, 0.011, 0.03, 10]} />
           <meshBasicMaterial color="#060707" />
         </mesh>
       ))}
@@ -382,8 +399,10 @@ function Numi({ height, reducedMotion }) {
 
 // Front phone (Chat): higher and to the right. Back phone (Home): lower left, further away.
 // Both lean ~25-30 degrees and turn a little in depth, like a product shot.
-const FRONT = { rot: [0.16, -0.3, 0.44], z: 0.25 };
-const BACK = { rot: [0.22, 0.32, 0.5], z: -0.9 };
+const FRONT = { rot: [0.08, -0.2, 0.28], z: 0.25 };
+const BACK = { rot: [0.12, 0.24, 0.34], z: -0.9 };
+// Dev only: /?phone-front shows one phone straight on, to compare with the reference photo.
+const FRONT_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-front");
 
 function Stage({ reducedMotion, progress, pointer }) {
   const frontRig = useRef();
@@ -409,6 +428,7 @@ function Stage({ reducedMotion, progress, pointer }) {
   const exitX = narrow ? 0 : Math.min(view.width * 0.18, 1.6);
 
   useFrame((state, delta) => {
+    if (FRONT_VIEW) return;
     const p = clamp01(progress.current.value);
     const e = ease(p / 0.7);
     const f = reducedMotion ? 0 : ease((p - 0.66) / 0.34);
@@ -450,6 +470,14 @@ function Stage({ reducedMotion, progress, pointer }) {
       n.rotation.y = THREE.MathUtils.damp(n.rotation.y, px * 0.06, 2, delta);
     }
   });
+
+  if (FRONT_VIEW) {
+    return (
+      <group scale={Math.min(view.height * 0.86 / PHONE_H, view.width * 0.8 / PHONE_W)}>
+        <Phone mode="home" reducedMotion />
+      </group>
+    );
+  }
 
   return (
     <>
