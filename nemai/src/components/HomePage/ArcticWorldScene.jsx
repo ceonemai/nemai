@@ -118,6 +118,7 @@ function Anchored({ target, anchor, mobile, depth = 0, children }) {
   const progress = useRef(0);
   const element = useRef(null);
   const { size, viewport, camera } = useThree();
+  const { reduced } = useContext(MotionContext);
 
   useFrame(() => {
     const g = group.current;
@@ -137,6 +138,9 @@ function Anchored({ target, anchor, mobile, depth = 0, children }) {
     g.position.set((px - size.width / 2) * u, -(py - size.height / 2) * u, depth);
     g.scale.setScalar(100 * u * (a.s ?? 1));
     progress.current = clamp01((size.height - r.top) / (size.height + r.height));
+    // Scrubbed by scroll: each set piece turns a little as it passes through the screen.
+    const turn = reduced ? 0 : 0.5 - progress.current;
+    g.rotation.set(turn * -0.18, turn * (narrow ? 0.35 : 0.6), 0);
   });
 
   return <group ref={group}>{children(progress)}</group>;
@@ -491,8 +495,10 @@ function ShardField() {
       y = ((y % column) + column) % column - column / 2;
       const narrow = size.width < NARROW_PX;
       mesh.position.set(Math.sign(it.x) * (narrow ? 0.92 + Math.abs(it.x) * 0.12 : Math.abs(it.x)) * (view.width / 2), y, it.z);
-      mesh.rotation.y = time * it.spin + i;
-      mesh.rotation.x = time * it.spin * 0.6;
+      // Shards also tumble a little with the scroll, so the depth layer reacts to the page.
+      const tumble = reduced ? 0 : window.scrollY * 0.0012 * it.spin;
+      mesh.rotation.y = time * it.spin + i + tumble;
+      mesh.rotation.x = time * it.spin * 0.6 + tumble * 0.5;
       const k = narrow ? 0.6 : 1;
       mesh.scale.set(it.s * 0.65 * k, it.s * k, it.s * 0.65 * k);
     });
@@ -531,9 +537,22 @@ const PIECES = [
   { id: "final-numi", target: "#download .final-panel", anchor: { x: 0.86, y: 0, dy: 6, s: 1 }, mobile: { x: 0.78, y: 0, dy: 6, s: 0.7 }, render: (t) => <Rise t={t} from={-0.8}><Numi height={1.7} /></Rise> },
 ];
 
+/* A slow camera dolly scrubbed by page scroll. The anchored pieces re-measure the viewport
+   every frame, so they stay locked to their sections; only the depth layers shift. */
+function CameraDolly({ scroll }) {
+  const { reduced } = useContext(MotionContext);
+  const { size } = useThree();
+  useFrame(({ camera }) => {
+    const amount = reduced ? 0 : size.width < NARROW_PX ? 0.35 : 0.8;
+    camera.position.z = 10 - Math.sin(scroll.current * Math.PI) * amount;
+  });
+  return null;
+}
+
 function World({ scroll }) {
   return (
     <>
+      <CameraDolly scroll={scroll} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[3, 5, 6]} intensity={1.4} />
       <directionalLight position={[-5, 1, 3]} intensity={0.6} color="#9fecb8" />

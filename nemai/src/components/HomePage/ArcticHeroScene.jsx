@@ -1,11 +1,10 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import numiWave from "../../assets/images/numi-wave.webp";
 
-const SCREEN_IMAGE = `${import.meta.env.BASE_URL}app%20screenshot/app%20home.jpg`;
-const SCREEN_VIDEO = `${import.meta.env.BASE_URL}app%20screenshot/app%20record.mp4`;
+import { createPhoneScreen, SCREEN_PT_W, SCREEN_PT_H } from "./phoneScreen";
 
 /*
  * Phone proportions follow a modern flagship handset (~19.5:9 display, thin even bezels,
@@ -24,7 +23,7 @@ const SCREEN_H = GLASS_H - BEZEL * 2;
 const CAMERA_Z = 8;
 const FOV = 32;
 
-const ease = (t) => 1 - (1 - t) ** 3;
+const ease = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
 /* Rounded rectangle with superellipse ("squircle") corners: curvature eases in instead of
@@ -135,43 +134,6 @@ function coverTexture(texture, mediaAspect) {
   texture.needsUpdate = true;
 }
 
-function useVideoTexture(enabled, onEnded) {
-  const [texture, setTexture] = useState(null);
-  const endedRef = useRef(onEnded);
-  useEffect(() => { endedRef.current = onEnded; }, [onEnded]);
-
-  useEffect(() => {
-    if (!enabled) return undefined;
-    const video = document.createElement("video");
-    video.src = SCREEN_VIDEO;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = "auto";
-    let videoTexture;
-    const handleReady = () => {
-      videoTexture = new THREE.VideoTexture(video);
-      coverTexture(videoTexture, video.videoWidth / video.videoHeight || 0.46);
-      setTexture(videoTexture);
-      video.play().catch(() => endedRef.current?.());
-    };
-    const handleEnded = () => endedRef.current?.();
-    video.addEventListener("loadeddata", handleReady, { once: true });
-    video.addEventListener("ended", handleEnded);
-    video.addEventListener("error", handleEnded);
-    return () => {
-      video.pause();
-      video.removeEventListener("ended", handleEnded);
-      video.removeEventListener("error", handleEnded);
-      video.removeAttribute("src");
-      video.load();
-      videoTexture?.dispose();
-      setTexture(null);
-    };
-  }, [enabled]);
-
-  return texture;
-}
-
 /* ---------- Soft aurora: slow, low-contrast light bands behind the phone ---------- */
 
 const auroraVertex = /* glsl */ `
@@ -250,21 +212,53 @@ function SideButton({ x, y, length }) {
   );
 }
 
-function Phone({ slide, onVideoEnded }) {
-  const image = useLoader(THREE.TextureLoader, SCREEN_IMAGE);
-  const imageTexture = useMemo(() => {
-    const texture = image.clone();
-    coverTexture(texture, image.image.width / image.image.height);
-    return texture;
-  }, [image]);
-  const videoTexture = useVideoTexture(slide === 1, onVideoEnded);
+/*
+ * The display is drawn in code onto a 1179x2556 canvas (the native pixel size of a 6.1" panel),
+ * so it stays sharp at any zoom. It only re-uploads when the drawing changed, at most 30 times a
+ * second, and the whole canvas stops rendering while the hero is offscreen or the tab is hidden.
+ */
+function useScreenTexture(reducedMotion) {
+  const gl = useThree((state) => state.gl);
+  const screen = useMemo(() => createPhoneScreen(), []);
+  const texture = useMemo(() => {
+    const t = new THREE.CanvasTexture(screen.canvas);
+    t.generateMipmaps = true;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.anisotropy = gl.capabilities.getMaxAnisotropy();
+    coverTexture(t, SCREEN_PT_W / SCREEN_PT_H);
+    return t;
+  }, [gl, screen]);
+  const textureRef = useRef(null);
+  const last = useRef(-1);
+  const dirty = useRef(true);
+
+  useEffect(() => {
+    textureRef.current = texture;
+    let alive = true;
+    screen.ready.then(() => { if (alive) dirty.current = true; });
+    return () => { alive = false; texture.dispose(); };
+  }, [screen, texture]);
+
+  useFrame(({ clock }) => {
+    if (!textureRef.current) return;
+    const now = clock.elapsedTime;
+    if (!dirty.current && now - last.current < 1 / 30) return;
+    last.current = now;
+    dirty.current = false;
+    if (screen.draw(now, { reducedMotion })) textureRef.current.needsUpdate = true;
+  });
+  return texture;
+}
+
+function Phone({ reducedMotion }) {
+  const map = useScreenTexture(reducedMotion);
   const body = useMemo(() => bodyGeometry(), []);
   const glass = useMemo(() => flatGeometry(GLASS_W - 0.004, GLASS_H - 0.004, CORNER - EDGE - 0.002), []);
   const screen = useMemo(() => flatGeometry(SCREEN_W, SCREEN_H, CORNER - EDGE - BEZEL * 0.9), []);
   const island = useMemo(() => flatGeometry(0.4, 0.116, 0.058, 2), []);
   const reflection = useMemo(() => glassReflectionTexture(), []);
   const reflectionMesh = useRef();
-  const map = slide === 1 && videoTexture ? videoTexture : imageTexture;
   const front = PHONE_D / 2;
   const side = PHONE_W / 2 + 0.006;
 
@@ -429,7 +423,7 @@ function FrostRing({ radius, tilt, reducedMotion, speed = 0.02 }) {
 
 /* ---------- Choreography: slow, damped, no overshoot ---------- */
 
-function Stage({ slide, onVideoEnded, reducedMotion, progress, pointer }) {
+function Stage({ reducedMotion, progress, pointer }) {
   const phoneRig = useRef();
   const numiRig = useRef();
   const accents = useRef();
@@ -446,10 +440,19 @@ function Stage({ slide, onVideoEnded, reducedMotion, progress, pointer }) {
   const endY = narrow ? -0.05 : -0.08;
   const numiHeight = narrow ? 0.95 * scale : 1.2 * scale;
   const numiX = narrow ? PHONE_W * scale * 0.4 : PHONE_W * scale * 0.72;
+  // On wide screens the phone drifts toward the side the next section leaves open.
+  const exitX = narrow ? 0 : Math.min(view.width * 0.2, 1.8);
+  const exitTurn = narrow ? 0.35 : 0.55;
 
   useFrame((state, delta) => {
     const p = clamp01(progress.current.value);
-    const e = ease(p);
+    // Rise: the first ~70% of the pin lifts the phone to the centre.
+    const e = ease(p / 0.7);
+    // Settle: the rest of the pin turns it from a three-quarter view to face you.
+    const f = reducedMotion ? 0 : ease((p - 0.66) / 0.34);
+    // Exit: as the hero scrolls away the phone lags behind, turns away and recedes into the
+    // world layer (scrubbed by scroll, never on its own).
+    const x = reducedMotion ? 0 : ease(clamp01(progress.current.exit));
     const t = state.clock.elapsedTime;
     const idle = reducedMotion ? 0 : 1;
     const px = pointer.current.x;
@@ -458,12 +461,13 @@ function Stage({ slide, onVideoEnded, reducedMotion, progress, pointer }) {
     if (phoneRig.current) {
       const g = phoneRig.current;
       // A few hundredths of a unit over ~10 s: a float you notice only if you look for it.
-      g.position.y = THREE.MathUtils.lerp(startY, endY, e) + Math.sin(t * 0.62) * 0.022 * idle;
-      g.position.z = THREE.MathUtils.lerp(-0.5, 0.2, e);
-      // Believable three-quarter view that straightens slightly as it rises.
-      const rx = THREE.MathUtils.lerp(-0.26, 0.05, e) + py * 0.04;
-      const ry = THREE.MathUtils.lerp(0.4, -0.26, e) + px * 0.1 + Math.sin(t * 0.3) * 0.018 * idle;
-      const rz = THREE.MathUtils.lerp(0.045, 0.012, e);
+      g.position.y = THREE.MathUtils.lerp(startY, endY, e) + Math.sin(t * 0.62) * 0.022 * idle - x * view.height * 0.34;
+      g.position.x = x * exitX;
+      g.position.z = THREE.MathUtils.lerp(-0.5, 0.2, e) - x * 1.4;
+      // Believable three-quarter view that straightens as it rises, then faces you.
+      const rx = THREE.MathUtils.lerp(-0.26, 0.05, e) * (1 - f) + x * 0.2 + py * 0.04;
+      const ry = THREE.MathUtils.lerp(0.4, -0.26, e) * (1 - f) + x * exitTurn + px * 0.1 + Math.sin(t * 0.3) * 0.018 * idle;
+      const rz = THREE.MathUtils.lerp(0.045, 0.012, e) * (1 - f) - x * 0.05;
       g.rotation.x = THREE.MathUtils.damp(g.rotation.x, rx, 2.4, delta);
       g.rotation.y = THREE.MathUtils.damp(g.rotation.y, ry, 2.4, delta);
       g.rotation.z = THREE.MathUtils.damp(g.rotation.z, rz, 2.4, delta);
@@ -471,19 +475,22 @@ function Stage({ slide, onVideoEnded, reducedMotion, progress, pointer }) {
       if (shadow.current) {
         const s = shadow.current;
         s.position.set(g.position.x + 0.05, g.position.y - halfH - 0.16, g.position.z - 0.3);
-        s.material.opacity = 0.25 + 0.35 * e;
+        s.material.opacity = (0.25 + 0.35 * e) * (1 - x);
       }
     }
     if (numiRig.current) {
       const n = numiRig.current;
       // Numi glides in from the side and settles at the phone's base as you scroll.
       n.position.x = THREE.MathUtils.lerp(numiX + 0.4, numiX, e);
-      n.position.y = THREE.MathUtils.lerp(startY - halfH * 0.35, endY - halfH * 0.98, e);
+      n.position.y = THREE.MathUtils.lerp(startY - halfH * 0.35, endY - halfH * 0.98, e) - x * view.height * 0.34;
+      n.position.x += x * exitX;
       n.position.z = 0.9;
       n.rotation.y = THREE.MathUtils.damp(n.rotation.y, px * 0.06, 2, delta);
     }
     if (accents.current) {
-      accents.current.position.y = THREE.MathUtils.lerp(-0.6, 0, e);
+      // Foreground accents move a little faster than the page on the way out: depth parallax.
+      accents.current.position.y = THREE.MathUtils.lerp(-0.6, 0, e) + x * view.height * 0.22;
+      accents.current.rotation.x = x * 0.3;
       // Depth parallax: accents drift a little against the pointer.
       accents.current.position.x = THREE.MathUtils.damp(accents.current.position.x, -px * 0.08, 2, delta);
       accents.current.rotation.y = THREE.MathUtils.damp(accents.current.rotation.y, px * 0.05, 2, delta);
@@ -496,7 +503,7 @@ function Stage({ slide, onVideoEnded, reducedMotion, progress, pointer }) {
     <>
       <ContactShadow shadowRef={shadow} width={PHONE_W * scale * 1.5} />
       <group ref={phoneRig} scale={scale}>
-        <Phone slide={slide} onVideoEnded={onVideoEnded} />
+        <Phone reducedMotion={reducedMotion} />
         <group position={[0, -PHONE_H / 2 + 0.05, 0]}>
           <FrostRing radius={1.6} tilt={[1.5, 0, 0.04]} reducedMotion={reducedMotion} />
         </group>
@@ -534,7 +541,7 @@ function Scene(props) {
   );
 }
 
-export default function ArcticHeroScene({ slide, onVideoEnded, reducedMotion, active, progress }) {
+export default function ArcticHeroScene({ reducedMotion, active, progress }) {
   const pointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -556,7 +563,7 @@ export default function ArcticHeroScene({ slide, onVideoEnded, reducedMotion, ac
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
     >
       <Suspense fallback={null}>
-        <Scene slide={slide} onVideoEnded={onVideoEnded} reducedMotion={reducedMotion} progress={progress} pointer={pointer} />
+        <Scene reducedMotion={reducedMotion} progress={progress} pointer={pointer} />
       </Suspense>
     </Canvas>
   );

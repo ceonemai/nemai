@@ -5,6 +5,7 @@ import DownloadCTA from "./DownloadCTA";
 import ArcticHero from "./ArcticHero";
 import ArcticWorld from "./ArcticWorld";
 import useScrollReveal from "./useScrollReveal";
+import useScrollDepth from "../motion/useScrollDepth";
 import { Line, Marquee, RevealLines } from "../motion/Motion";
 import MeetNEM from "../MeetNEM/MeetNEM";
 import HowItWorks from "../HowItWorks/HowItWorks";
@@ -37,6 +38,7 @@ function SectionHeading({ eyebrow, lines, children }) {
 export default function HomePage() {
   const { hash } = useLocation();
   useScrollReveal();
+  useScrollDepth();
 
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
