@@ -36,21 +36,27 @@
 .download-badge:not(:disabled) { cursor: pointer; }
 .download-note { color: #57706d; font-size: 11px; }
 
+/* Light "Wearable data" cards from the app: frosted white, hairline border, teal-tinted shadow. */
 .hero-float-card {
   position: relative;
   width: clamp(165px, 20vw, 200px);
   aspect-ratio: 260 / 175;
+  container-type: inline-size;
+  border: 1px solid rgba(227, 230, 230, 0.95);
   border-radius: 18px;
-  background-size: cover;
-  background-repeat: no-repeat;
-  box-shadow: 0 14px 35px rgba(48, 113, 115, 0.16);
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 35px rgba(33, 135, 170, 0.14);
+  color: #1f2223;
 }
-.hero-card-number { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero-card-number text { fill: #fff; font: 700 34px "Prometo", sans-serif; letter-spacing: -0.5px; }
-.hero-card-steps { background-image: url("../../assets/images/hero-steps.png"); }
-.hero-card-activity { background-image: url("../../assets/images/hero-activity.png"); }
-.hero-card-distance { background-image: url("../../assets/images/hero-distance.png"); }
-.hero-card-exercise { background-image: url("../../assets/images/hero-exercise.png"); }
+.hfc { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 9cqw 8.5cqw 8cqw; }
+.hfc-head { display: flex; align-items: center; gap: 4.5cqw; }
+.hfc-icon { width: 10cqw; height: 10cqw; flex: none; }
+.hfc-title { flex: 1; color: #1f2223; font-size: 7cqw; line-height: 1; white-space: nowrap; }
+.hfc-chevron { width: 7.5cqw; height: 7.5cqw; flex: none; color: #a3a8aa; }
+.hfc-value { margin-top: auto; font-size: 13cqw; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hfc-sub { margin-top: 5cqw; color: #6b7072; font-size: 6.4cqw; line-height: 1.1; white-space: nowrap; }
 
 .screen-placeholder { display: flex; padding: 11px; border: 1px solid #b7d3c9; background: #f8fcf9; box-shadow: 0 24px 60px rgba(37, 87, 77, 0.12); }
 .screen-placeholder-inner { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 25px; border: 1px dashed #a3c8b9; border-radius: inherit; text-align: center; color: #63837a; font-size: 11px; line-height: 1.5; }

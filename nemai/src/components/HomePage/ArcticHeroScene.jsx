@@ -275,7 +275,7 @@ function Phone({ reducedMotion }) {
     <group>
       {/* Brushed-titanium style frame with a rounded edge */}
       <mesh geometry={body}>
-        <meshPhysicalMaterial color="#c9d3d6" metalness={1} roughness={0.28} clearcoat={0.5} clearcoatRoughness={0.2} />
+        <meshPhysicalMaterial color="#e6ecee" metalness={1} roughness={0.24} clearcoat={0.5} clearcoatRoughness={0.2} />
       </mesh>
       {/* Cover glass (black border) */}
       <mesh geometry={glass} position={[0, 0, front + 0.0006]}>

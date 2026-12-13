@@ -174,7 +174,7 @@ export default function ArcticHero() {
           <div className="ah-cards">
             {cards.map((card, index) => (
               <div className={`ah-card ah-card-${card.key}`} style={{ "--i": index }} key={card.key}>
-                <MetricCard className={card.className} label={card.label} value={card.value} unit={card.unit} decimals={card.decimals} />
+                <MetricCard className={card.className} kind={card.key} label={card.label} value={card.value} unit={card.unit} decimals={card.decimals} />
               </div>
             ))}
           </div>
@@ -185,7 +185,7 @@ export default function ArcticHero() {
 
       <div className="ah-cards-grid">
         {cards.map((card) => (
-          <MetricCard key={card.key} className={card.className} label={card.label} value={card.value} unit={card.unit} decimals={card.decimals} />
+          <MetricCard key={card.key} className={card.className} kind={card.key} label={card.label} value={card.value} unit={card.unit} decimals={card.decimals} />
         ))}
       </div>
     </section>
