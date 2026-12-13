@@ -16,7 +16,9 @@ const PHONE_H = PHONE_W * (149.6 / 71.5);
 const PHONE_D = PHONE_W * (8.25 / 71.5);
 const EDGE = 0.02; // rounded lip where the flat titanium band meets the glass
 const BEZEL = 0.028; // thin, even black border between glass edge and display
-const CORNER = 0.2; // body corner radius, ~13.7% of the width
+const CORNER = 0.215; // body corner radius, ~14.7% of the width (55pt on a 393pt screen)
+// The titanium band rolls into the glass and the back: a rounded profile ~25% of the depth.
+const ROLL = PHONE_D * 0.25;
 const GLASS_W = PHONE_W - EDGE * 2;
 const GLASS_H = PHONE_H - EDGE * 2;
 const SCREEN_W = GLASS_W - BEZEL * 2;
@@ -29,7 +31,7 @@ const clamp01 = (t) => Math.min(1, Math.max(0, t));
 
 /* Rounded rectangle with superellipse ("squircle") corners: curvature eases in instead of
    switching abruptly from straight edge to circular arc. n = 2 gives ordinary round corners. */
-function squircleShape(width, height, radius, n = 4, segments = 18) {
+function squircleShape(width, height, radius, n = 4, segments = 40) {
   const hw = width / 2;
   const hh = height / 2;
   const r = Math.min(radius, hw, hh);
@@ -62,15 +64,15 @@ function flatGeometry(width, height, radius, n) {
 }
 
 function bodyGeometry() {
-  const shape = squircleShape(PHONE_W - EDGE * 2, PHONE_H - EDGE * 2, CORNER - EDGE);
-  const depth = PHONE_D - EDGE * 2;
+  const shape = squircleShape(PHONE_W - ROLL * 2, PHONE_H - ROLL * 2, CORNER - ROLL);
+  const depth = PHONE_D - ROLL * 2;
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
     curveSegments: 1,
     bevelEnabled: true,
-    bevelThickness: EDGE,
-    bevelSize: EDGE,
-    bevelSegments: 5,
+    bevelThickness: ROLL,
+    bevelSize: ROLL,
+    bevelSegments: 10,
   });
   geometry.translate(0, 0, -depth / 2);
   geometry.computeVertexNormals();
@@ -374,7 +376,8 @@ function Numi({ height, reducedMotion }) {
 // Both phones stand nearly upright and turn ~19 degrees, so the polished side band shows,
 // like a studio product shot. No roll. The chat phone is the hero; Home sits behind, left.
 const FRONT = { rot: [0.06, -0.34, 0], z: 0.3 };
-const BACK = { rot: [0.06, -0.34, 0], z: -0.9 };
+// Mirrored turn: the Home phone faces right, towards the chat phone.
+const BACK = { rot: [0.06, 0.34, 0], z: -0.9 };
 // Dev only: /?phone-front shows one phone straight on, to compare with the reference photo.
 const FRONT_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-front");
 
@@ -390,8 +393,8 @@ function Stage({ reducedMotion, progress, pointer }) {
   const pw = PHONE_W * scale;
   const ph = PHONE_H * scale;
   const backScale = scale * 0.88;
-  const frontX = narrow ? 0 : pw * 0.2;
-  const backX = -pw * 0.62;
+  const frontX = narrow ? 0 : pw * 0.26;
+  const backX = -pw * 0.8;
   const backDy = ph * 0.03;
   // Before scrolling the phones rise just below the call to action; scrolling lifts them
   // until the top of the chat phone sits under the navigation.
