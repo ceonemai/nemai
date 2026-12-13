@@ -103,22 +103,6 @@ function glassReflectionTexture() {
   });
 }
 
-function softShadowTexture() {
-  return canvasTexture(256, 128, (g, w, h) => {
-    const grd = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    grd.addColorStop(0, "rgba(18,60,67,0.55)");
-    grd.addColorStop(0.45, "rgba(18,60,67,0.22)");
-    grd.addColorStop(1, "rgba(18,60,67,0)");
-    g.fillStyle = grd;
-    g.save();
-    g.translate(w / 2, h / 2);
-    g.scale(1, h / w);
-    g.translate(-w / 2, -h / 2);
-    g.fillRect(0, 0, w, w);
-    g.restore();
-  });
-}
-
 /* Crop a texture like CSS object-fit: cover, anchored to the top of the screen. */
 function coverTexture(texture, mediaAspect) {
   const screenAspect = SCREEN_W / SCREEN_H;
@@ -205,8 +189,9 @@ function SoftAurora({ reducedMotion, progress }) {
 const worldQuat = new THREE.Quaternion();
 const worldEuler = new THREE.Euler();
 
-// Light blue-silver titanium, like the reference.
-const FRAME = { color: "#b3c3d6", metalness: 1, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.22 };
+// Polished light silver titanium: mirror-like, so the side band carries bright highlights
+// and darker reflection bands from the studio lights.
+const FRAME = { color: "#dde3ea", metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 };
 
 function SideButton({ x, y, length, flush = false }) {
   // Keys stand slightly proud of the band; the camera key sits nearly flush and reads darker.
@@ -350,113 +335,6 @@ function Phone({ mode, reducedMotion }) {
   );
 }
 
-/* ---------- The same handset seen from the back: frosted glass and the triple camera ---------- */
-
-/* One lens: titanium surround, dark coated glass with concentric rings, a small glint. */
-function Lens({ x, y, r }) {
-  return (
-    <group position={[x, y, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
-        <cylinderGeometry args={[r, r * 1.04, 0.06, 48]} />
-        <meshPhysicalMaterial {...FRAME} color="#bccbdc" roughness={0.18} />
-      </mesh>
-      <mesh position={[0, 0, 0.0605]}>
-        <ringGeometry args={[r * 0.74, r * 0.92, 48]} />
-        <meshPhysicalMaterial color="#1a2030" metalness={0.6} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0, 0.061]}>
-        <circleGeometry args={[r * 0.74, 48]} />
-        <meshPhysicalMaterial color="#0a1018" roughness={0.05} metalness={0.2} clearcoat={1} clearcoatRoughness={0.02} />
-      </mesh>
-      <mesh position={[0, 0, 0.0615]}>
-        <ringGeometry args={[r * 0.38, r * 0.46, 48]} />
-        <meshBasicMaterial color="#3a3f7a" transparent opacity={0.8} />
-      </mesh>
-      <mesh position={[0, 0, 0.062]}>
-        <circleGeometry args={[r * 0.2, 32]} />
-        <meshBasicMaterial color="#131c2a" />
-      </mesh>
-      <mesh position={[-r * 0.3, r * 0.32, 0.0625]}>
-        <circleGeometry args={[r * 0.1, 20]} />
-        <meshBasicMaterial color="#eef4ff" transparent opacity={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
-function PhoneBack() {
-  const body = useMemo(() => bodyGeometry(), []);
-  const glass = useMemo(() => flatGeometry(GLASS_W - 0.004, GLASS_H - 0.004, CORNER - EDGE - 0.002), []);
-  const plateauSize = PHONE_W * 0.5;
-  const plateau = useMemo(() => {
-    const geometry = new THREE.ExtrudeGeometry(squircleShape(plateauSize, plateauSize, plateauSize * 0.24), {
-      depth: 0.016,
-      curveSegments: 1,
-      bevelEnabled: true,
-      bevelThickness: 0.012,
-      bevelSize: 0.012,
-      bevelSegments: 4,
-    });
-    geometry.computeVertexNormals();
-    return geometry;
-  }, [plateauSize]);
-  const face = PHONE_D / 2;
-  const side = PHONE_W / 2 + 0.002;
-  const at = (fromTop) => PHONE_H / 2 - fromTop * PHONE_H;
-  const px = -PHONE_W / 2 + 0.06 + plateauSize / 2;
-  const py = PHONE_H / 2 - 0.06 - plateauSize / 2;
-  const r = plateauSize * 0.215; // lens outer diameter ~43% of the plateau
-  const o = plateauSize * 0.228; // lenses nearly touching
-
-  // Seen from the back, the keys swap sides: action and volume are on the right here.
-  return (
-    <group>
-      <mesh geometry={body}>
-        <meshPhysicalMaterial {...FRAME} />
-      </mesh>
-      {/* Frosted matte back glass, tinted like the frame. No logo. */}
-      <mesh geometry={glass} position={[0, 0, face + 0.0006]}>
-        <meshPhysicalMaterial color="#9fb3c8" roughness={0.62} metalness={0.2} clearcoat={0.3} clearcoatRoughness={0.6} />
-      </mesh>
-      <group position={[px, py, face + 0.001]}>
-        <mesh geometry={plateau}>
-          <meshPhysicalMaterial color="#a6b9cd" roughness={0.36} metalness={0.25} clearcoat={0.8} clearcoatRoughness={0.2} />
-        </mesh>
-        <group position={[0, 0, 0.028]}>
-          <Lens x={-o} y={o} r={r} />
-          <Lens x={-o} y={-o} r={r} />
-          <Lens x={o * 1.02} y={0} r={r} />
-          {/* flash and the small depth-sensor dot */}
-          <mesh position={[o * 1.12, o * 1.2, 0.004]}>
-            <circleGeometry args={[r * 0.36, 32]} />
-            <meshPhysicalMaterial color="#e9e3cf" roughness={0.35} />
-          </mesh>
-          <mesh position={[o * 1.12, -o * 1.2, 0.004]}>
-            <circleGeometry args={[r * 0.22, 32]} />
-            <meshBasicMaterial color="#161c26" />
-          </mesh>
-        </group>
-      </group>
-      <SideButton x={side} y={at(0.215)} length={PHONE_H * 0.034} />
-      <SideButton x={side} y={at(0.295)} length={PHONE_H * 0.058} />
-      <SideButton x={side} y={at(0.37)} length={PHONE_H * 0.058} />
-      <SideButton x={-side} y={at(0.335)} length={PHONE_H * 0.1} />
-      <SideButton x={-side} y={at(0.635)} length={PHONE_H * 0.06} flush />
-    </group>
-  );
-}
-
-/* Soft contact shadow under the phones, so they sit in space instead of floating flat. */
-function ContactShadow({ shadowRef, width }) {
-  const texture = useMemo(() => softShadowTexture(), []);
-  return (
-    <mesh ref={shadowRef} renderOrder={0}>
-      <planeGeometry args={[width, width * 0.2]} />
-      <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} opacity={0} />
-    </mesh>
-  );
-}
-
 /* ---------- Numi, the polar bear ---------- */
 
 function Numi({ height, reducedMotion }) {
@@ -491,104 +369,77 @@ function Numi({ height, reducedMotion }) {
   );
 }
 
-/* ---------- Choreography: two floating phones, slow and damped, no overshoot ---------- */
+/* ---------- Choreography: upright product shot, slow and damped, no overshoot ---------- */
 
-// Front phone (Chat): higher and to the right. Back phone (Home): lower left, further away.
-// Both lean ~25-30 degrees and turn a little in depth, like a product shot.
-const FRONT = { rot: [0.08, -0.2, 0.28], z: 0.25 };
-const BACK = { rot: [0.12, 0.24, 0.34], z: -0.9 };
-// A third handset behind the Home phone, turned to show its back and triple camera.
-const REAR = { rot: [0.1, 0.32, 0.3], z: -2 };
+// Both phones stand nearly upright and turn ~19 degrees, so the polished side band shows,
+// like a studio product shot. No roll. The chat phone is the hero; Home sits behind, left.
+const FRONT = { rot: [0.06, -0.34, 0], z: 0.3 };
+const BACK = { rot: [0.06, -0.34, 0], z: -0.9 };
 // Dev only: /?phone-front shows one phone straight on, to compare with the reference photo.
 const FRONT_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-front");
-const BACK_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-back");
 
 function Stage({ reducedMotion, progress, pointer }) {
   const frontRig = useRef();
   const backRig = useRef();
-  const rearRig = useRef();
   const numiRig = useRef();
-  const shadow = useRef();
   const { viewport, camera, size } = useThree();
   const view = viewport.getCurrentViewport(camera, [0, 0, 0]);
   const narrow = size.width / size.height < 0.85;
-  const scale = Math.min(0.98, (view.height * (narrow ? 0.5 : 0.6)) / PHONE_H, (view.width * (narrow ? 0.4 : 0.24)) / PHONE_W);
+  // Large, like a hero product shot: its lower part runs into the fade at the bottom.
+  const scale = Math.min((view.height * (narrow ? 0.62 : 0.8)) / PHONE_H, (view.width * (narrow ? 0.56 : 0.26)) / PHONE_W);
   const pw = PHONE_W * scale;
   const ph = PHONE_H * scale;
-  const frontX = pw * (narrow ? 0.26 : 0.42);
-  const backX = -pw * (narrow ? 0.36 : 0.56);
-  const frontDy = ph * 0.08;
-
-  const backDy = -ph * 0.06;
-  const rearX = backX - pw * 0.4;
-  const rearDy = ph * 0.3;
-  // Before scrolling the phones peek up below the headline; scrolling lifts them to the centre.
-  const startTop = view.height / 2 - view.height * (narrow ? 0.78 : 0.74);
-  const startY = startTop - ph * 0.5 - frontDy;
-  const endY = narrow ? -0.1 : -0.12;
+  const backScale = scale * 0.88;
+  const frontX = narrow ? 0 : pw * 0.2;
+  const backX = -pw * 0.62;
+  const backDy = ph * 0.03;
+  // Before scrolling the phones rise just below the call to action; scrolling lifts them
+  // until the top of the chat phone sits under the navigation.
+  const startTop = view.height / 2 - view.height * (narrow ? 0.7 : 0.6);
+  const endTop = view.height / 2 - view.height * (narrow ? 0.2 : 0.15);
+  const startY = startTop - ph / 2;
+  const endY = endTop - ph / 2;
   const numiHeight = (narrow ? 0.8 : 1.0) * scale;
-  const numiX = frontX + pw * (narrow ? 0.5 : 0.86);
-  const exitX = narrow ? 0 : Math.min(view.width * 0.18, 1.6);
+  const numiX = frontX + pw * (narrow ? 0.55 : 0.66);
+  const exitX = narrow ? 0 : Math.min(view.width * 0.14, 1.3);
 
   useFrame((state, delta) => {
-    if (FRONT_VIEW || BACK_VIEW) return;
+    if (FRONT_VIEW) return;
     const p = clamp01(progress.current.value);
     const e = ease(p / 0.7);
-    const f = reducedMotion ? 0 : ease((p - 0.66) / 0.34);
     const x = reducedMotion ? 0 : ease(clamp01(progress.current.exit));
     const t = state.clock.elapsedTime;
     const idle = reducedMotion ? 0 : 1;
     const px = pointer.current.x;
     const py = pointer.current.y;
-    const baseY = THREE.MathUtils.lerp(startY, endY, e) - x * view.height * 0.34;
+    const baseY = THREE.MathUtils.lerp(startY, endY, e) - x * view.height * 0.3;
 
     const place = (g, conf, cx, dy, phase, k) => {
       if (!g) return;
       // Calm float: a few hundredths of a unit over ~9 s, each phone on its own phase.
       g.position.x = cx + x * exitX;
-      g.position.y = baseY + dy + Math.sin(t * 0.7 + phase) * 0.03 * idle;
-      g.position.z = conf.z - x * 1.4;
-      // The lean relaxes a little at the end of the pin, then the phones turn away as they leave.
-      const settle = 1 - 0.3 * f;
-      const rx = conf.rot[0] * settle + x * 0.2 + py * 0.03 * k;
-      const ry = conf.rot[1] * settle + x * 0.5 + px * 0.08 * k + Math.sin(t * 0.3 + phase) * 0.02 * idle;
-      const rz = conf.rot[2] * settle - x * 0.06;
+      g.position.y = baseY + dy + Math.sin(t * 0.7 + phase) * 0.025 * idle;
+      g.position.z = conf.z - x * 1.2;
+      // A touch more turn while scrolling, and a little as they leave. Never a roll.
+      const rx = conf.rot[0] + x * 0.12 + py * 0.025 * k;
+      const ry = conf.rot[1] + (1 - e) * 0.08 + x * 0.3 + px * 0.06 * k + Math.sin(t * 0.3 + phase) * 0.015 * idle;
       g.rotation.x = THREE.MathUtils.damp(g.rotation.x, rx, 2.4, delta);
       g.rotation.y = THREE.MathUtils.damp(g.rotation.y, ry, 2.4, delta);
-      g.rotation.z = THREE.MathUtils.damp(g.rotation.z, rz, 2.4, delta);
+      g.rotation.z = 0;
     };
-    place(frontRig.current, FRONT, frontX, frontDy, 0, 1);
+    place(frontRig.current, FRONT, frontX, 0, 0, 1);
     place(backRig.current, BACK, backX, backDy, 1.9, 0.6);
-    place(rearRig.current, REAR, rearX, rearDy, 3.1, 0.4);
 
-    if (shadow.current) {
-      shadow.current.position.set((frontX + backX) / 2 + x * exitX, baseY - ph * 0.56, -1.2 - x * 1.4);
-      shadow.current.material.opacity = (0.22 + 0.3 * e) * (1 - x);
-    }
     if (numiRig.current) {
       const n = numiRig.current;
-      // Numi settles beside the front phone, sitting on the snow, as you scroll.
-      n.position.x = THREE.MathUtils.lerp(numiX + 0.4, numiX, e) + x * exitX;
-      n.position.y = baseY - ph * 0.5;
-      n.position.z = 0.7;
+      // Numi sits on a snow mound beside the chat phone, above the fade line.
+      n.position.x = THREE.MathUtils.lerp(numiX + 0.3, numiX, e) + x * exitX;
+      n.position.y = baseY - ph * 0.2;
+      n.position.z = 0.8;
       n.rotation.y = THREE.MathUtils.damp(n.rotation.y, px * 0.06, 2, delta);
     }
   });
 
-  if (BACK_VIEW) {
-    // The reference shot: back phone upper left, a front phone overlapping it lower right.
-    const s = Math.min(view.height * 0.7 / PHONE_H, view.width * 0.4 / PHONE_W);
-    return (
-      <>
-        <group position={[-PHONE_W * s * 0.42, PHONE_H * s * 0.08, -0.6]} rotation={[0, -0.22, 0]} scale={s}>
-          <PhoneBack />
-        </group>
-        <group position={[PHONE_W * s * 0.42, -PHONE_H * s * 0.08, 0.2]} rotation={[0, -0.3, 0]} scale={s}>
-          <Phone mode="home" reducedMotion />
-        </group>
-      </>
-    );
-  }
   if (FRONT_VIEW) {
     return (
       <group scale={Math.min(view.height * 0.86 / PHONE_H, view.width * 0.8 / PHONE_W)}>
@@ -599,16 +450,12 @@ function Stage({ reducedMotion, progress, pointer }) {
 
   return (
     <>
-      <ContactShadow shadowRef={shadow} width={pw * 3.2} />
-      <group ref={backRig} position={[backX, startY + backDy, BACK.z]} rotation={BACK.rot} scale={scale}>
-        <Phone mode="home" reducedMotion={reducedMotion} />
-      </group>
       {!narrow && (
-        <group ref={rearRig} position={[rearX, startY + rearDy, REAR.z]} rotation={REAR.rot} scale={scale}>
-          <PhoneBack />
+        <group ref={backRig} position={[backX, startY + backDy, BACK.z]} rotation={BACK.rot} scale={backScale}>
+          <Phone mode="home" reducedMotion={reducedMotion} />
         </group>
       )}
-      <group ref={frontRig} position={[frontX, startY + frontDy, FRONT.z]} rotation={FRONT.rot} scale={scale}>
+      <group ref={frontRig} position={[frontX, startY, FRONT.z]} rotation={FRONT.rot} scale={scale}>
         <Phone mode="chat" reducedMotion={reducedMotion} />
       </group>
       <group ref={numiRig}>
@@ -634,7 +481,10 @@ function Scene(props) {
         <Lightformer form="rect" intensity={1.4} color="#bfefff" position={[-6, 1, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 5, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#e8f7f5" position={[0, -5, 2]} rotation={[Math.PI / 2, 0, 0]} scale={[10, 4, 1]} />
         {/* A broad soft fill from the camera side, so the silver frame reads bright, not dark */}
-        <Lightformer form="rect" intensity={1.1} color="#eef4f6" position={[0, 0, 9]} scale={[24, 16, 1]} />
+        <Lightformer form="rect" intensity={0.55} color="#eef4f6" position={[0, 0, 9]} scale={[24, 16, 1]} />
+        {/* Tall strips to the right: crisp highlights with dark gaps on the polished side band */}
+        <Lightformer form="rect" intensity={5} color="#ffffff" position={[6, 0, 1.5]} rotation={[0, -Math.PI / 2.4, 0]} scale={[0.5, 10, 1]} />
+        <Lightformer form="rect" intensity={3} color="#ffffff" position={[5, 0, -2]} rotation={[0, -Math.PI / 1.6, 0]} scale={[0.35, 10, 1]} />
       </Environment>
       <SoftAurora reducedMotion={reducedMotion} progress={progress} />
       <Stage {...props} />
