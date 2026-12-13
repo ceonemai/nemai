@@ -28,7 +28,7 @@
     radial-gradient(ellipse 70% 45% at 50% 46%, rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(180deg, #e3f5fb 0%, #eefbfd 38%, #f4fdfb 62%, #e8f7f5 100%);
 }
-.ah-aurora { position: absolute; left: -15%; width: 130%; border-radius: 50%; filter: blur(60px); opacity: 0.55; mix-blend-mode: multiply; }
+.ah-aurora { position: absolute; left: -15%; width: 130%; border-radius: 50%; filter: blur(70px); opacity: 0.32; mix-blend-mode: multiply; }
 .ah-aurora-a { top: -8%; height: 42%; background: linear-gradient(90deg, transparent 5%, rgba(110, 231, 183, 0.7), rgba(89, 224, 244, 0.75), rgba(167, 155, 255, 0.55), transparent 95%); }
 .ah-aurora-b { top: 8%; height: 30%; background: linear-gradient(90deg, rgba(120, 180, 255, 0.45), transparent 45%, rgba(159, 236, 184, 0.6)); }
 .ah-ice {
@@ -36,12 +36,29 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 52%;
+  height: 46%;
   background: url("../../assets/images/arctic-bg.webp") center bottom / cover no-repeat;
-  opacity: 0.6;
+  opacity: 0.42;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
 }
+/* Brand watermark: the full-colour logogram, very large and faded, softly masked at its
+   edges. It drifts up a little as you scroll (--p), nothing more. */
+.ah-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78vw, 1240px);
+  height: auto;
+  opacity: 0.2;
+  filter: saturate(1.15);
+  transform: translate(-50%, calc(-46% - var(--p) * 6svh));
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* The sky and the 3D stage melt into the fixed world layer, so there is no edge between hero and Meet. */
 .ah-sky,
 .ah-stage {
@@ -79,16 +96,6 @@
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-/* Brand mark above the headline: full-colour logogram with a soft teal glow. */
-.ah-logo {
-  display: block;
-  width: clamp(52px, 4.6vw, 72px);
-  height: auto;
-  margin-bottom: clamp(14px, 2.2svh, 24px);
-  filter: drop-shadow(0 10px 22px rgba(33, 135, 170, 0.24));
-  pointer-events: none;
-  user-select: none;
-}
 .ah-copy h1 em { font-style: normal; font-weight: 600; letter-spacing: -0.05em; }
 .home .ah-copy > p { max-width: 560px; margin-top: 20px; color: #48676a; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.6; }
 .ah-actions { display: flex; justify-content: center; margin-top: 30px; }
@@ -109,29 +116,27 @@
 .ah-cta .download-badge:disabled { opacity: 1; }
 .ah-cta .download-note { max-width: 130px; color: #3f6266; font-size: 12px; line-height: 1.35; text-align: left; }
 
-/* Floating metric cards settle in around the phone as it rises: short travel, slight tilt,
-   blur-to-sharp, then a few pixels of pointer parallax (--mx / --my from ArcticHero.jsx). */
+/* Metric cards: two quiet, aligned pairs tucked beside the phones. They fade in as the
+   phones rise, with a few pixels of pointer parallax (--mx / --my from ArcticHero.jsx). */
 .ah-cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ah-card {
   --q: clamp(0, calc((var(--p) - 0.32 - var(--i) * 0.07) * 4), 1);
-  --off: calc(16.6svh + 170px);
+  --off: calc(30svh + 150px);
   position: absolute;
   left: 50%;
   top: 50%;
   opacity: var(--q);
-  filter: blur(calc((1 - var(--q)) * 8px));
+  filter: blur(calc((1 - var(--q)) * 6px));
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--dx) * (1 + (1 - var(--q)) * 0.22)), calc(var(--dy) + (1 - var(--q)) * 28px))
-    translate(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px))
-    rotate(calc((1 - var(--q)) * var(--tilt)))
-    scale(calc(0.94 + var(--q) * 0.06));
+    translate(var(--dx), calc(var(--dy) + (1 - var(--q)) * 18px))
+    translate(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px));
 }
-.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -17svh; --tilt: -3deg; --depth: 10; }
-.ah-card-distance { --dx: calc(var(--off) + 10px); --dy: -24svh; --tilt: 3deg; --depth: 14; }
-.ah-card-exercise { --dx: calc(var(--off) * -1 - 30px); --dy: 15svh; --tilt: 2deg; --depth: 8; }
-.ah-card-activity { --dx: calc(var(--off) + 70px); --dy: 0svh; --tilt: -2deg; --depth: 12; }
-.ah-card .hero-float-card { width: clamp(170px, 15vw, 215px); box-shadow: 0 22px 48px rgba(33, 135, 170, 0.18); }
+.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -7svh; --depth: 6; }
+.ah-card-exercise { --dx: calc(var(--off) * -1); --dy: 7svh; --depth: 6; }
+.ah-card-distance { --dx: var(--off); --dy: -7svh; --depth: 8; }
+.ah-card-activity { --dx: var(--off); --dy: 7svh; --depth: 8; }
+.ah-card .hero-float-card { width: clamp(160px, 12.5vw, 190px); box-shadow: 0 12px 30px rgba(24, 80, 96, 0.1); }
 
 .ah-cards-grid { display: none; }
 
@@ -169,7 +174,7 @@
 @media (max-width: 560px) {
   .ah-copy { padding-top: 104px; }
   .home .ah-copy h1 { font-size: clamp(32px, 9vw, 44px); line-height: 1.02; letter-spacing: -0.04em; }
-  .ah-logo { width: 44px; margin-bottom: 14px; }
+  .ah-mark { width: 124vw; opacity: 0.18; transform: translate(-50%, calc(-62% - var(--p) * 6svh)); }
   .home .ah-copy > p { margin-top: 16px; }
   .ah-actions { margin-top: 22px; }
   .ah-cta { padding: 7px 14px 7px 7px; border-radius: 18px; }
@@ -180,29 +185,20 @@
 @media (max-height: 700px) and (min-width: 861px) {
   .ah-copy { padding-top: 96px; }
   .home .ah-copy h1 { font-size: clamp(34px, 5vw, 66px); }
-  .ah-logo { width: 52px; margin-bottom: 12px; }
 }
 
 
 /* One orchestrated page-load moment: headline lines rise out of their masks,
    then the subtext fades, then the CTA, then the 3D scene settles in. */
 @media (prefers-reduced-motion: no-preference) {
-  /* The logo reveals first (blur to sharp), then floats very slowly. */
-  .ah-logo { animation: ah-logo-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 40ms both, ah-logo-float 9s ease-in-out 1.4s infinite; }
+  .ah-mark { animation: ah-mark-in 2.4s ease 200ms both; }
   .ah-copy > p { animation: ah-fade 900ms ease 720ms both; }
   .ah-copy .ah-actions { animation: home-enter 900ms var(--ease-out-expo) 880ms both; }
   .ah-stage { animation: ah-stage-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) 950ms both; }
   .ah-sky { animation: ah-fade 1.2s ease both; }
 }
 @keyframes ah-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ah-logo-in {
-  from { opacity: 0; filter: blur(10px) drop-shadow(0 10px 22px rgba(33, 135, 170, 0)); transform: translateY(12px); }
-  to { opacity: 1; filter: blur(0) drop-shadow(0 10px 22px rgba(33, 135, 170, 0.24)); transform: none; }
-}
-@keyframes ah-logo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
+@keyframes ah-mark-in { from { opacity: 0; } }
 /* No scale here: the WebGL canvas measures its box with transforms applied. */
 @keyframes ah-stage-in {
   from { opacity: 0; filter: blur(14px); transform: translateY(40px); }

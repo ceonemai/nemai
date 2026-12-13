@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Line, RevealLines } from "../motion/Motion";
+import numiWalk from "../../assets/images/numi-walk.webp";
 import "./HowItWorks.css";
 
 // Set `screenshot` (imported image URL) per step once approved app images are ready.
@@ -225,6 +226,8 @@ function HowItWorks() {
                     You choose what you share. Your health, your control.
                 </motion.div>
             </div>
+            {/* Numi strolls along the bottom of the section as it scrolls past */}
+            <img className="how-numi" src={numiWalk} alt="" aria-hidden="true" loading="lazy" decoding="async" />
         </section>
     );
 }

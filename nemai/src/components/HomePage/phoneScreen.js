@@ -745,7 +745,12 @@ const smooth = (x) => {
 };
 const easeOut = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 
-export function createPhoneScreen() {
+/*
+ * mode "loop": Home, then the Chat sequence, then back (one phone).
+ * mode "chat": only the Chat sequence, easing back to the empty chat (front phone).
+ * mode "home": the Home screen, static (back phone).
+ */
+export function createPhoneScreen({ mode = "loop" } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = SCREEN_PT_W * SCALE;
   canvas.height = SCREEN_PT_H * SCALE;
@@ -856,6 +861,32 @@ export function createPhoneScreen() {
    * so the caller only re-uploads the texture when needed (static phases cost nothing).
    */
   function draw(seconds, { reducedMotion = false } = {}) {
+    if (mode === "home") {
+      const key = avatar ? "home+" : "home";
+      if (lastKey === key) return false;
+      g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawHome(g, avatar);
+      lastKey = key;
+      return true;
+    }
+    if (mode === "chat") {
+      const answered = T.idle + T.send + T.typing + reveal() + 1.2;
+      const Lc = answered + T.hold + 1.2;
+      const t = reducedMotion ? answered : ((seconds % Lc) + Lc) % Lc;
+      let key;
+      if (reducedMotion) key = avatar ? "answered+" : "answered";
+      else if (t < T.idle) key = avatar ? "idle+" : "idle";
+      else if (t >= answered && t < answered + T.hold) key = "hold";
+      else key = `c${Math.floor(t * 30)}`;
+      if (key === lastKey) return false;
+      lastKey = key;
+      g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawChat(t, 1);
+      // Ease back to the empty chat before the loop starts again.
+      const back = smooth((t - (Lc - 1.2)) / 1.2);
+      if (back > 0) drawChat(0, back);
+      return true;
+    }
     if (reducedMotion) {
       const key = avatar ? "static+" : "static";
       if (lastKey === key) return false;

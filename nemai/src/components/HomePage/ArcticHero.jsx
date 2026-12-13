@@ -135,6 +135,8 @@ export default function ArcticHero() {
             <div className="ah-aurora ah-aurora-a" />
             <div className="ah-aurora ah-aurora-b" />
             <div className="ah-ice" />
+            {/* Brand watermark: the logogram, very large and faded, behind everything */}
+            <img className="ah-mark" src={logomark} alt="" width="1747" height="1481" decoding="async" />
           </div>
 
           {webgl && (
@@ -154,7 +156,6 @@ export default function ArcticHero() {
           )}
 
           <div className="ah-copy">
-            <img className="ah-logo" src={logomark} alt="" aria-hidden="true" width="72" height="72" decoding="async" />
             <RevealLines as="h1" className="ah-title" instant delay={180}>
               <Line>Your Personal Health AI</Line>
               <Line><em>Your health, understood.</em></Line>
