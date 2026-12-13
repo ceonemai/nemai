@@ -64,7 +64,7 @@
   top: 50%;
   width: min(78vw, 1240px);
   height: auto;
-  opacity: 0.3;
+  opacity: 0.38;
   filter: saturate(1.2);
   transform: translate(-50%, calc(-46% - var(--p) * 6svh));
   -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
@@ -198,7 +198,7 @@
   .ah-copy { padding-top: 104px; }
   .home .ah-copy h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; letter-spacing: -0.04em; }
   .home .ah-copy > p.ah-sub { font-size: clamp(20px, 5.6vw, 26px); margin-top: 8px; }
-  .ah-mark { width: 124vw; opacity: 0.26; transform: translate(-50%, calc(-62% - var(--p) * 6svh)); }
+  .ah-mark { width: 124vw; opacity: 0.32; transform: translate(-50%, calc(-62% - var(--p) * 6svh)); }
   .home .ah-copy > p.ah-desc { margin-top: 14px; font-size: 15px; }
   .ah-actions { margin-top: 22px; }
   .ah-cta { padding: 7px 14px 7px 7px; border-radius: 18px; }

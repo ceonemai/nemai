@@ -206,13 +206,13 @@ const worldQuat = new THREE.Quaternion();
 const worldEuler = new THREE.Euler();
 
 // Light blue-silver titanium, like the reference.
-const FRAME = { color: "#c9d1dc", metalness: 1, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.25 };
+const FRAME = { color: "#b3c3d6", metalness: 1, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.22 };
 
 function SideButton({ x, y, length, flush = false }) {
   // Keys stand slightly proud of the band; the camera key sits nearly flush and reads darker.
   return (
     <RoundedBox args={[0.024, length, flush ? 0.06 : 0.07]} radius={0.01} smoothness={4} position={[x + Math.sign(x) * (flush ? -0.004 : 0), y, 0]}>
-      <meshPhysicalMaterial {...FRAME} color={flush ? "#8f99a6" : "#c3ccd8"} roughness={flush ? 0.18 : 0.3} />
+      <meshPhysicalMaterial {...FRAME} color={flush ? "#7f90a6" : "#b9c8da"} roughness={flush ? 0.18 : 0.3} />
     </RoundedBox>
   );
 }
@@ -304,7 +304,7 @@ function Phone({ mode, reducedMotion }) {
       </mesh>
       {/* Polished chamfer around the glass: the crisp bright line along the edge */}
       <mesh geometry={chamfer} position={[0, 0, front + 0.0003]}>
-        <meshPhysicalMaterial color="#dce4ee" metalness={1} roughness={0.22} clearcoat={1} clearcoatRoughness={0.1} />
+        <meshPhysicalMaterial color="#e6eef8" metalness={1} roughness={0.14} clearcoat={1} clearcoatRoughness={0.06} />
       </mesh>
       {/* Cover glass (black border) */}
       <mesh geometry={glass} position={[0, 0, front + 0.0006]}>
@@ -328,7 +328,7 @@ function Phone({ mode, reducedMotion }) {
       </mesh>
       {/* Back: frosted silver glass */}
       <mesh geometry={glass} position={[0, 0, -front - 0.0006]} rotation={[0, Math.PI, 0]}>
-        <meshPhysicalMaterial color="#d3dae3" roughness={0.42} metalness={0.2} clearcoat={1} clearcoatRoughness={0.3} />
+        <meshPhysicalMaterial color="#9fb3c8" roughness={0.5} metalness={0.2} clearcoat={0.4} clearcoatRoughness={0.5} />
       </mesh>
       {/* Left: action key, volume up, volume down. Right: side key, and the camera key lower down. */}
       <SideButton x={-side} y={at(0.215)} length={PHONE_H * 0.034} />
@@ -358,11 +358,11 @@ function Lens({ x, y, r }) {
     <group position={[x, y, 0]}>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
         <cylinderGeometry args={[r, r * 1.04, 0.06, 48]} />
-        <meshPhysicalMaterial {...FRAME} color="#d3dce8" roughness={0.2} />
+        <meshPhysicalMaterial {...FRAME} color="#bccbdc" roughness={0.18} />
       </mesh>
       <mesh position={[0, 0, 0.0605]}>
         <ringGeometry args={[r * 0.74, r * 0.92, 48]} />
-        <meshPhysicalMaterial color="#232b36" metalness={0.6} roughness={0.25} />
+        <meshPhysicalMaterial color="#1a2030" metalness={0.6} roughness={0.25} />
       </mesh>
       <mesh position={[0, 0, 0.061]}>
         <circleGeometry args={[r * 0.74, 48]} />
@@ -370,15 +370,15 @@ function Lens({ x, y, r }) {
       </mesh>
       <mesh position={[0, 0, 0.0615]}>
         <ringGeometry args={[r * 0.38, r * 0.46, 48]} />
-        <meshBasicMaterial color="#1f3550" transparent opacity={0.85} />
+        <meshBasicMaterial color="#3a3f7a" transparent opacity={0.8} />
       </mesh>
       <mesh position={[0, 0, 0.062]}>
         <circleGeometry args={[r * 0.2, 32]} />
         <meshBasicMaterial color="#131c2a" />
       </mesh>
       <mesh position={[-r * 0.3, r * 0.32, 0.0625]}>
-        <circleGeometry args={[r * 0.09, 20]} />
-        <meshBasicMaterial color="#9fb6d2" transparent opacity={0.55} />
+        <circleGeometry args={[r * 0.1, 20]} />
+        <meshBasicMaterial color="#eef4ff" transparent opacity={0.8} />
       </mesh>
     </group>
   );
@@ -387,7 +387,7 @@ function Lens({ x, y, r }) {
 function PhoneBack() {
   const body = useMemo(() => bodyGeometry(), []);
   const glass = useMemo(() => flatGeometry(GLASS_W - 0.004, GLASS_H - 0.004, CORNER - EDGE - 0.002), []);
-  const plateauSize = PHONE_W * 0.47;
+  const plateauSize = PHONE_W * 0.5;
   const plateau = useMemo(() => {
     const geometry = new THREE.ExtrudeGeometry(squircleShape(plateauSize, plateauSize, plateauSize * 0.24), {
       depth: 0.016,
@@ -403,10 +403,10 @@ function PhoneBack() {
   const face = PHONE_D / 2;
   const side = PHONE_W / 2 + 0.002;
   const at = (fromTop) => PHONE_H / 2 - fromTop * PHONE_H;
-  const px = -PHONE_W / 2 + 0.07 + plateauSize / 2;
-  const py = PHONE_H / 2 - 0.07 - plateauSize / 2;
-  const r = plateauSize * 0.215;
-  const o = plateauSize * 0.245;
+  const px = -PHONE_W / 2 + 0.06 + plateauSize / 2;
+  const py = PHONE_H / 2 - 0.06 - plateauSize / 2;
+  const r = plateauSize * 0.215; // lens outer diameter ~43% of the plateau
+  const o = plateauSize * 0.228; // lenses nearly touching
 
   // Seen from the back, the keys swap sides: action and volume are on the right here.
   return (
@@ -416,22 +416,22 @@ function PhoneBack() {
       </mesh>
       {/* Frosted matte back glass, tinted like the frame. No logo. */}
       <mesh geometry={glass} position={[0, 0, face + 0.0006]}>
-        <meshPhysicalMaterial color="#b4c3d6" roughness={0.6} metalness={0.2} clearcoat={0.35} clearcoatRoughness={0.55} />
+        <meshPhysicalMaterial color="#9fb3c8" roughness={0.62} metalness={0.2} clearcoat={0.3} clearcoatRoughness={0.6} />
       </mesh>
       <group position={[px, py, face + 0.001]}>
         <mesh geometry={plateau}>
-          <meshPhysicalMaterial color="#c3d0e0" roughness={0.18} metalness={0.3} clearcoat={1} clearcoatRoughness={0.08} />
+          <meshPhysicalMaterial color="#a6b9cd" roughness={0.36} metalness={0.25} clearcoat={0.8} clearcoatRoughness={0.2} />
         </mesh>
         <group position={[0, 0, 0.028]}>
           <Lens x={-o} y={o} r={r} />
           <Lens x={-o} y={-o} r={r} />
-          <Lens x={o * 0.95} y={0} r={r} />
+          <Lens x={o * 1.02} y={0} r={r} />
           {/* flash and the small depth-sensor dot */}
-          <mesh position={[o, o * 1.05, 0.004]}>
+          <mesh position={[o * 1.12, o * 1.2, 0.004]}>
             <circleGeometry args={[r * 0.36, 32]} />
             <meshPhysicalMaterial color="#e9e3cf" roughness={0.35} />
           </mesh>
-          <mesh position={[o, -o * 1.05, 0.004]}>
+          <mesh position={[o * 1.12, -o * 1.2, 0.004]}>
             <circleGeometry args={[r * 0.22, 32]} />
             <meshBasicMaterial color="#161c26" />
           </mesh>
