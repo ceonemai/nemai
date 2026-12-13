@@ -7,11 +7,6 @@ import "./ArcticHero.css";
 
 const ArcticHeroScene = lazy(() => import("./ArcticHeroScene"));
 
-const slides = [
-  { label: "App screenshot", description: "the NEM AI app home screen with example wearable data" },
-  { label: "App video", description: "a NEM AI app demonstration video" },
-];
-const IMAGE_SECONDS = 6;
 
 const cards = [
   { key: "steps", className: "hero-card-steps", label: "Example app data: 7,584 daily steps.", value: 7584 },
@@ -31,9 +26,8 @@ function supportsWebGL() {
 
 export default function ArcticHero() {
   const sectionRef = useRef(null);
-  const progress = useRef({ target: 0, value: 0 });
+  const progress = useRef({ target: 0, value: 0, exitTarget: 0, exit: 0 });
   const [webgl] = useState(supportsWebGL);
-  const [slide, setSlide] = useState(0);
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -51,9 +45,10 @@ export default function ArcticHero() {
     };
   }, []);
 
-  // Scroll progress through the pinned hero (0 at the top, 1 when the pin releases).
+  // Scroll progress through the pinned hero (0 at the top, 1 when the pin releases), and the
+  // exit progress after it (0 at the release, 1 once the pinned scene has scrolled out).
   // The raw scroll position is eased every frame, so wheel steps glide instead of jumping,
-  // and the 3D scene and the HTML layers read the same smoothed value.
+  // and the 3D scene and the HTML layers read the same smoothed values.
   useEffect(() => {
     const section = sectionRef.current;
     const track = section.querySelector(".ah-track");
@@ -64,15 +59,19 @@ export default function ArcticHero() {
       const rect = track.getBoundingClientRect();
       const distance = Math.max(1, rect.height - window.innerHeight);
       state.target = Math.min(1, Math.max(0, -rect.top / distance));
+      state.exitTarget = Math.min(1, Math.max(0, (window.innerHeight - rect.bottom) / window.innerHeight));
     };
     const tick = (now) => {
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 7);
       state.value += (state.target - state.value) * k;
+      state.exit += (state.exitTarget - state.exit) * k;
       if (Math.abs(state.target - state.value) < 0.0004) state.value = state.target;
+      if (Math.abs(state.exitTarget - state.exit) < 0.0004) state.exit = state.exitTarget;
       section.style.setProperty("--p", state.value.toFixed(4));
-      frame = state.value === state.target ? 0 : window.requestAnimationFrame(tick);
+      const settled = state.value === state.target && state.exit === state.exitTarget;
+      frame = settled ? 0 : window.requestAnimationFrame(tick);
       if (!frame) last = 0;
     };
     const schedule = () => {
@@ -81,6 +80,7 @@ export default function ArcticHero() {
     };
     readTarget();
     state.value = state.target;
+    state.exit = state.exitTarget;
     section.style.setProperty("--p", state.value.toFixed(4));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
@@ -91,6 +91,33 @@ export default function ArcticHero() {
     };
   }, [reducedMotion]);
 
+  // Pointer parallax for the floating metric cards: a few pixels, eased, desktop pointers only.
+  useEffect(() => {
+    if (reducedMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
+    const section = sectionRef.current;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    let frame = 0;
+    const tick = () => {
+      current.x += (target.x - current.x) * 0.06;
+      current.y += (target.y - current.y) * 0.06;
+      section.style.setProperty("--mx", current.x.toFixed(4));
+      section.style.setProperty("--my", current.y.toFixed(4));
+      const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+      frame = settled ? 0 : window.requestAnimationFrame(tick);
+    };
+    const handleMove = (event) => {
+      target.x = (event.clientX / window.innerWidth) * 2 - 1;
+      target.y = (event.clientY / window.innerHeight) * 2 - 1;
+      if (!frame) frame = window.requestAnimationFrame(tick);
+    };
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", handleMove);
+    };
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return undefined;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0 });
@@ -98,14 +125,6 @@ export default function ArcticHero() {
     return () => observer.disconnect();
   }, []);
 
-  // Show the screenshot for a few seconds, then the app video; the video returns to the screenshot when it ends.
-  useEffect(() => {
-    if (reducedMotion || !active || slide !== 0) return undefined;
-    const timer = window.setTimeout(() => setSlide(1), IMAGE_SECONDS * 1000);
-    return () => window.clearTimeout(timer);
-  }, [reducedMotion, active, slide]);
-
-  const currentSlide = reducedMotion ? 0 : slide;
 
   return (
     <section className={`ah-hero ${webgl ? "" : "ah-no-webgl"}`} id="hero" ref={sectionRef}>
@@ -121,12 +140,10 @@ export default function ArcticHero() {
             <div
               className="ah-stage"
               role="img"
-              aria-label={`3D phone showing ${slides[currentSlide].description}, with Numi the polar bear beside it`}
+              aria-label="3D phone showing the NEM AI app home screen with example wearable data and a chat about sleep, with Numi the polar bear beside it"
             >
               <Suspense fallback={null}>
                 <ArcticHeroScene
-                  slide={currentSlide}
-                  onVideoEnded={() => setSlide(0)}
                   reducedMotion={reducedMotion}
                   active={active}
                   progress={progress}
@@ -162,22 +179,6 @@ export default function ArcticHero() {
             ))}
           </div>
 
-          {webgl && !reducedMotion && (
-            <div className="ah-controls phone-controls" aria-label="App preview controls">
-              <div className="phone-dots">
-                {slides.map((item, index) => (
-                  <button
-                    type="button"
-                    key={item.label}
-                    className={`phone-dot ${currentSlide === index ? "is-active" : ""}`}
-                    aria-label={`Show ${item.label.toLowerCase()}, ${index + 1} of ${slides.length}`}
-                    aria-current={currentSlide === index ? "true" : undefined}
-                    onClick={() => setSlide(index)}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
 
         </div>
       </div>

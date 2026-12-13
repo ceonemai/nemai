@@ -88,8 +88,9 @@ function Numi({ src = numiWave, height = 1.8, flip = false, bob = true }) {
   useFrame(({ clock }) => {
     if (!ref.current || reduced || !bob) return;
     const t = clock.elapsedTime;
-    ref.current.rotation.z = Math.sin(t * 1.7) * 0.035;
-    ref.current.position.y = height / 2 + Math.abs(Math.sin(t * 1.7)) * 0.05;
+    // Slow breathing idle instead of a bouncy wave.
+    ref.current.rotation.z = 0;
+    ref.current.position.y = height / 2 + Math.sin(t * 0.8) * height * 0.004;
   });
   return (
     <group>
@@ -117,6 +118,7 @@ function Anchored({ target, anchor, mobile, depth = 0, children }) {
   const progress = useRef(0);
   const element = useRef(null);
   const { size, viewport, camera } = useThree();
+  const { reduced } = useContext(MotionContext);
 
   useFrame(() => {
     const g = group.current;
@@ -136,6 +138,9 @@ function Anchored({ target, anchor, mobile, depth = 0, children }) {
     g.position.set((px - size.width / 2) * u, -(py - size.height / 2) * u, depth);
     g.scale.setScalar(100 * u * (a.s ?? 1));
     progress.current = clamp01((size.height - r.top) / (size.height + r.height));
+    // Scrubbed by scroll: each set piece turns a little as it passes through the screen.
+    const turn = reduced ? 0 : 0.5 - progress.current;
+    g.rotation.set(turn * -0.18, turn * (narrow ? 0.35 : 0.6), 0);
   });
 
   return <group ref={group}>{children(progress)}</group>;
@@ -236,7 +241,7 @@ function WalkingNumi({ t }) {
     const span = Math.min(size.width, 1320) / 100; // section width in piece units
     const p = clamp01((t.current - 0.25) / 0.6);
     ref.current.position.x = THREE.MathUtils.lerp(span * 0.38, -span * 0.38, p);
-    ref.current.position.y = reduced ? 0 : Math.abs(Math.sin(clock.elapsedTime * 4)) * 0.06;
+    ref.current.position.y = reduced ? 0 : Math.abs(Math.sin(clock.elapsedTime * 2.4)) * 0.022;
   });
   return (
     <group ref={ref}>
@@ -258,7 +263,7 @@ function AIOrb({ t }) {
       wire.current.rotation.y = p * Math.PI * 2 + time * 0.2;
       wire.current.rotation.x = time * 0.1;
     }
-    if (core.current) core.current.scale.setScalar(1 + Math.sin(time * 2.2) * 0.06);
+    if (core.current) core.current.scale.setScalar(1 + Math.sin(time * 1.1) * 0.025);
     if (halo.current) halo.current.rotation.z = time * 0.3 + p * 2;
   });
   return (
@@ -334,7 +339,7 @@ function HeartBeacon({ t }) {
     const time = reduced ? 0.4 : clock.elapsedTime;
     const e = ease(t.current * 2.4);
     if (heart.current) {
-      const beat = 1 + Math.max(0, Math.sin(time * 4.4)) ** 10 * 0.14;
+      const beat = 1 + Math.sin(time * 1.25) * 0.02; // calm resting pulse
       heart.current.scale.setScalar(e * beat * 1.1);
       heart.current.rotation.y = Math.sin(time * 0.7) * 0.4;
     }
@@ -490,8 +495,10 @@ function ShardField() {
       y = ((y % column) + column) % column - column / 2;
       const narrow = size.width < NARROW_PX;
       mesh.position.set(Math.sign(it.x) * (narrow ? 0.92 + Math.abs(it.x) * 0.12 : Math.abs(it.x)) * (view.width / 2), y, it.z);
-      mesh.rotation.y = time * it.spin + i;
-      mesh.rotation.x = time * it.spin * 0.6;
+      // Shards also tumble a little with the scroll, so the depth layer reacts to the page.
+      const tumble = reduced ? 0 : window.scrollY * 0.0012 * it.spin;
+      mesh.rotation.y = time * it.spin + i + tumble;
+      mesh.rotation.x = time * it.spin * 0.6 + tumble * 0.5;
       const k = narrow ? 0.6 : 1;
       mesh.scale.set(it.s * 0.65 * k, it.s * k, it.s * 0.65 * k);
     });
@@ -530,9 +537,22 @@ const PIECES = [
   { id: "final-numi", target: "#download .final-panel", anchor: { x: 0.86, y: 0, dy: 6, s: 1 }, mobile: { x: 0.78, y: 0, dy: 6, s: 0.7 }, render: (t) => <Rise t={t} from={-0.8}><Numi height={1.7} /></Rise> },
 ];
 
+/* A slow camera dolly scrubbed by page scroll. The anchored pieces re-measure the viewport
+   every frame, so they stay locked to their sections; only the depth layers shift. */
+function CameraDolly({ scroll }) {
+  const { reduced } = useContext(MotionContext);
+  const { size } = useThree();
+  useFrame(({ camera }) => {
+    const amount = reduced ? 0 : size.width < NARROW_PX ? 0.35 : 0.8;
+    camera.position.z = 10 - Math.sin(scroll.current * Math.PI) * amount;
+  });
+  return null;
+}
+
 function World({ scroll }) {
   return (
     <>
+      <CameraDolly scroll={scroll} />
       <ambientLight intensity={0.75} />
       <directionalLight position={[3, 5, 6]} intensity={1.4} />
       <directionalLight position={[-5, 1, 3]} intensity={0.6} color="#9fecb8" />
@@ -544,7 +564,7 @@ function World({ scroll }) {
       </Environment>
       <AuroraSky scroll={scroll} />
       <ShardField />
-      <Sparkles count={60} scale={[14, 9, 5]} size={3} speed={0.3} color="#ffffff" opacity={0.85} />
+      <Sparkles count={30} scale={[14, 9, 5]} size={1.8} speed={0.08} color="#ffffff" opacity={0.5} />
       {PIECES.map((piece) => (
         <Anchored key={piece.id} target={piece.target} anchor={piece.anchor} mobile={piece.mobile} depth={piece.depth}>
           {(t) => piece.render(t)}
