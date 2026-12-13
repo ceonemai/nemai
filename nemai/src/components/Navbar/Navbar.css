@@ -512,3 +512,191 @@
   }
 
 }
+
+/* =========================
+   ARCTIC 3D RESTYLE
+   A floating frosted-ice capsule. The glass lives on ::before, so the nav itself has no
+   backdrop-filter or transform and the fixed mobile menu still positions against the viewport.
+========================= */
+
+.navbar,
+.navbar.scrolled {
+  top: 14px;
+  left: 0;
+  right: 0;
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 10px 12px 10px 22px;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: top 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), padding 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(240, 251, 253, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(33, 135, 170, 0.06),
+    0 2px 6px rgba(15, 63, 70, 0.04),
+    0 18px 40px -16px rgba(15, 63, 70, 0.22);
+  transition: background 0.45s ease, box-shadow 0.45s ease;
+  pointer-events: none;
+}
+
+/* A thin aurora hairline under the capsule */
+.navbar::after {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: -1px;
+  height: 1px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.8), rgba(89, 224, 244, 0.85), rgba(167, 155, 255, 0.6), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.navbar.scrolled {
+  top: 10px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.navbar.scrolled::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(243, 252, 253, 0.7));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(15, 63, 70, 0.05),
+    0 22px 44px -18px rgba(15, 63, 70, 0.28);
+}
+
+.logo img { height: 40px; }
+.navbar.scrolled .logo img { height: 36px; }
+
+/* Links become soft ice chips on hover instead of an underline */
+.nav-links { gap: 6px; }
+
+.nav-links li { color: #123c43; font-size: 15px; }
+.navbar.scrolled .nav-links li { color: #123c43; }
+
+.nav-links li a {
+  display: block;
+  padding: 9px 16px;
+  border-radius: 999px;
+  transition: background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+.nav-links li::after { display: none; }
+
+.nav-links li:hover { transform: translateY(-1px); color: var(--primary-teal); }
+
+.nav-links li:hover a,
+.nav-links li a:focus-visible {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px -6px rgba(33, 135, 170, 0.35);
+  outline: none;
+}
+
+.nav-right { gap: 10px; }
+
+.navbar .social-icon {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(33, 135, 170, 0.1);
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px rgba(15, 63, 70, 0.18);
+}
+
+.navbar .social-icon:hover {
+  background: #fff;
+  border-color: rgba(33, 135, 170, 0.25);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 20px -8px rgba(33, 135, 170, 0.45);
+}
+
+/* Go to App: a glossy ice-teal pill with a light sweep on hover */
+.nav-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 11px 24px;
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #1f7f9f 0%, #2aa3bf 55%, #5fd6c4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 22px -10px rgba(33, 135, 170, 0.75);
+}
+
+.nav-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+}
+
+.nav-btn:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #1f7f9f 0%, #2aa3bf 55%, #5fd6c4 100%);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 14px 26px -10px rgba(33, 135, 170, 0.8);
+}
+
+.nav-btn:hover::after { left: 120%; }
+
+.nav-btn:focus-visible { outline: 2px solid rgba(33, 135, 170, 0.45); outline-offset: 3px; }
+
+@media (max-width: 768px) {
+  .navbar,
+  .navbar.scrolled {
+    top: 10px;
+    width: calc(100% - 20px);
+    min-height: 0;
+    padding: 8px 8px 8px 16px;
+    border-radius: 22px;
+  }
+
+  .navbar::after { left: 14%; right: 14%; }
+
+  .logo img,
+  .navbar.scrolled .logo img { height: 32px; }
+
+  .mobile-menu-toggle {
+    width: 44px;
+    height: 40px;
+    gap: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px rgba(15, 63, 70, 0.2);
+  }
+
+  .mobile-menu-toggle span { width: 20px; height: 2px; }
+  .mobile-menu-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .mobile-menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .nav-right { top: 76px; right: 10px; }
+
+  .nav-btn {
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1f7f9f 0%, #2aa3bf 55%, #5fd6c4 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar::before,
+  .nav-btn::after { transition: none; }
+}

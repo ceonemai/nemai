@@ -1,0 +1,70 @@
+/* ---------- Continuous Arctic world behind the homepage ---------- */
+
+.aw-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(204, 236, 244, 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(159, 236, 184, 0.22), transparent 70%),
+    linear-gradient(180deg, #f3fcfd 0%, #f5fffd 55%, #eef9f8 100%);
+}
+.aw-canvas { position: absolute !important; inset: 0; }
+
+/* Sections sit above the world; their own flat backgrounds give way to it. */
+.home-world > section { position: relative; z-index: 1; }
+.home-world .how,
+.home-world .intel,
+.home-world .trust-section { background: transparent; }
+
+/* Panels become frosted glass so the world shows softly through them. */
+.home-world .emergency-panel {
+  background: linear-gradient(125deg, rgba(215, 245, 231, 0.82), rgba(220, 244, 251, 0.82));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 60px rgba(24, 80, 96, 0.08);
+}
+.home-world .about-mark {
+  background: rgba(245, 250, 245, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.home-world .final-panel {
+  overflow: visible;
+  background: linear-gradient(130deg, rgba(217, 248, 230, 0.85), rgba(221, 245, 252, 0.85));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 60px rgba(24, 80, 96, 0.08);
+}
+.home-world .final-star { overflow: hidden; }
+
+/* ---------- Scroll reveal for blocks without their own animation ---------- */
+
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(34px);
+  filter: blur(6px);
+  transition:
+    opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--reveal-i, 0) * 110ms);
+}
+.reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+}
+
+/* The world's aurora replaces the sections' own flat glows, which would wash out the 3D. */
+.home-world .meet-glow,
+.home-world .how-glow,
+.home-world .intel-glow,
+.home-world .meet-orb,
+.home-world .how-orb,
+.home-world .intel-orb { display: none; }
