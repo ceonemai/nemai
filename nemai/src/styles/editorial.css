@@ -1,0 +1,188 @@
+/* =========================================================
+   Editorial type scale + section styling (Otherlife-inspired)
+   Overrides component styles; copy, palette and fonts unchanged.
+   Selectors include .reveal-lines so they win regardless of CSS order.
+   ========================================================= */
+
+/* ---------- Home: feature section headings ---------- */
+.meet .meet-header,
+.how .how-header,
+.intel .intel-header { max-width: 1080px; }
+
+.meet .meet-header h2.reveal-lines,
+.how .how-header h2.reveal-lines,
+.intel .intel-header h2.reveal-lines {
+  margin-bottom: 24px;
+  font-size: clamp(2.6rem, 6.6vw, 6rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #12333a;
+}
+
+.meet .meet-header h2.reveal-lines .brand,
+.how .how-header h2.reveal-lines .brand,
+.intel .intel-header h2.reveal-lines .brand { font-weight: 600; }
+
+/* Gradient text is painted on the inline .brand; keep it inline inside the mask */
+.reveal-lines .brand { display: inline; padding-right: 0.04em; }
+
+/* ---------- Home: lower sections ---------- */
+.home .section-heading h2.reveal-lines,
+.home .emergency-panel h2.reveal-lines,
+.home .final-panel h2.reveal-lines {
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+
+.home .final-panel h2.reveal-lines { font-size: clamp(2.6rem, 6.8vw, 6.4rem); }
+
+/* Trust rows: a pale fill wipes in from the left instead of a shadow */
+.home .trust-details > div {
+  position: relative;
+  isolation: isolate;
+  padding-inline: 10px;
+  transition: color 0.4s ease;
+}
+.home .trust-details > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(204, 236, 212, 0.75), rgba(89, 224, 244, 0.14));
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.7s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .home .trust-details > div:hover::before { clip-path: inset(0 0 0 0); }
+}
+
+/* Panels: cleaner, more air, an inner "portal" glow that opens on hover */
+.home .emergency-panel,
+.home .final-panel,
+.home .about-mark { position: relative; isolation: isolate; overflow: hidden; }
+.home .emergency-panel::after,
+.home .about-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.65), transparent 55%);
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.9s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .home .emergency-panel:hover::after,
+  .home .about-mark:hover::after { clip-path: circle(75% at 50% 50%); }
+}
+.home .about-mark img { transition: transform 0.9s var(--ease-out-expo); }
+@media (hover: hover) {
+  .home .about-mark:hover img { transform: scale(1.08) rotate(-4deg); }
+}
+
+/* Marquee sits between the pinned hero and Meet NEM */
+.home-marquee { margin-top: clamp(-24px, -2vw, -8px); }
+
+/* ---------- Footer: oversized sign-off ---------- */
+.footer-left h2.footer-signoff {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.4vw, 4.8rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  background: none;
+  color: var(--brand-light);
+}
+/* Gradient moves to the inner line so the masks can clip */
+.footer-left h2.footer-signoff .rl-inner {
+  background: linear-gradient(100deg, #f7f7f7 30%, #bff3dd 70%, #9fe7f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.footer-left h2.footer-signoff .rl-mask:nth-child(2) .rl-inner {
+  background: linear-gradient(100deg, var(--secondary-mint) 0%, var(--secondary-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- Blog list ---------- */
+.blog-header h1.reveal-lines {
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.blog-header .blog-header-sub {
+  animation: ah-fade-in 0.9s ease 0.55s both;
+}
+
+/* Cards: image "portal" scale + teal edge drawn with clip-path on hover */
+.blog-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow: none;
+}
+.blog-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1.5px solid var(--primary-teal);
+  clip-path: inset(0 100% 100% 0);
+  transition: clip-path 0.8s var(--ease-out-expo);
+  pointer-events: none;
+}
+.blog-card .blog-card-image,
+.blog-card .blog-card-placeholder { transition: transform 1s var(--ease-out-expo); }
+.blog-card .blog-card-body h2 { letter-spacing: -0.03em; transition: color 0.4s ease; }
+@media (hover: hover) {
+  .blog-card:hover { transform: none; box-shadow: none; }
+  .blog-card:hover::after { clip-path: inset(0 0 0 0); }
+  .blog-card:hover .blog-card-image,
+  .blog-card:hover .blog-card-placeholder { transform: scale(1.05); }
+  .blog-card:hover .blog-card-body h2 { color: var(--primary-teal); }
+}
+.blog-card:focus-visible::after { clip-path: inset(0 0 0 0); }
+
+/* ---------- Blog detail ---------- */
+.blog-detail-header h1.reveal-lines {
+  font-size: clamp(2.4rem, 5.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- Legal pages (Privacy / Terms) ---------- */
+.legal-header h1.reveal-lines {
+  font-size: clamp(2.4rem, 5.8vw, 5.4rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.legal-header .last-updated { animation: ah-fade-in 0.9s ease 0.5s both; }
+.legal-section > h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+/* ---------- Numi PFP ---------- */
+.numi-pfp-page h1.reveal-lines {
+  font-size: clamp(2.4rem, 7vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@keyframes ah-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-header .blog-header-sub,
+  .legal-header .last-updated { animation: none; }
+  .home .trust-details > div::before,
+  .blog-card::after,
+  .home .emergency-panel::after,
+  .home .about-mark::after { transition: none; }
+}

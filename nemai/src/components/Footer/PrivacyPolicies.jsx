@@ -1,4 +1,6 @@
 import React, { useEffect } from "react";
+import { Line, RevealLines } from "../motion/Motion";
+import { useRevealAll } from "../motion/useReveal";
 import "./PrivacyPolicies.css";
 
 function PolicyTable({ headers, rows }) {
@@ -31,6 +33,8 @@ function PolicyTable({ headers, rows }) {
 }
 
 export default function PrivacyPolicies() {
+  useRevealAll(".legal-body .legal-section > h2");
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -39,7 +43,7 @@ export default function PrivacyPolicies() {
     <div className="legal-page privacy-policy-page">
       <div className="legal-content-wrapper">
         <div className="legal-header">
-          <h1>NEM AI Privacy Policy - Mobile App</h1>
+          <RevealLines as="h1" instant delay={120}><Line>NEM AI Privacy Policy - Mobile App</Line></RevealLines>
           <p className="last-updated">Last updated: 11 December 2026</p>
         </div>
 

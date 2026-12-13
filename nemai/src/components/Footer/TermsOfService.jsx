@@ -1,7 +1,11 @@
 import React, { useEffect } from "react";
+import { Line, RevealLines } from "../motion/Motion";
+import { useRevealAll } from "../motion/useReveal";
 import "./TermsOfService.css";
 
 export default function TermsOfService() {
+  useRevealAll(".legal-body .legal-section > h2");
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -10,7 +14,7 @@ export default function TermsOfService() {
     <div className="legal-page">
       <div className="legal-content-wrapper">
         <div className="legal-header">
-          <h1>Terms of Service</h1>
+          <RevealLines as="h1" instant delay={120}><Line>Terms of Service</Line></RevealLines>
           <p className="last-updated">Last Updated: October 29, 2026</p>
         </div>
 

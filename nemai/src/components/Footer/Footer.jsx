@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./Footer.css";
 import { Link } from "react-router-dom";
+import { Line, RevealLines, TextRoll } from "../motion/Motion";
 import nemLogo from "../../assets/images/NEM_LOGO_ALT.png";
 import discordIcon from "../../assets/images/icons/discord.svg";
 import xIcon from "../../assets/images/icons/x.png";
@@ -83,10 +84,10 @@ export default function Footer() {
 
         {/* LEFT SIDE */}
         <div className="footer-left">
-          <h2>
-            Your Personal AI <br />
-            for Health & Emergencies
-          </h2>
+          <RevealLines className="footer-signoff">
+            <Line>Your Personal AI</Line>
+            <Line>for Health & Emergencies</Line>
+          </RevealLines>
         </div>
 
         {/* RIGHT SIDE */}
@@ -103,7 +104,7 @@ export default function Footer() {
               required
             />
             <button type="submit" disabled={status === "loading"}>
-              {status === "loading" ? "Subscribing..." : "Subscribe"}
+              <TextRoll>{status === "loading" ? "Subscribing..." : "Subscribe"}</TextRoll>
             </button>
           </form>
           {message && (
@@ -124,8 +125,8 @@ export default function Footer() {
 
         {/* LINKS */}
         <div className="footer-links">
-          <Link to="/privacy-policies">Privacy Policies</Link>
-          <Link to="/terms-of-service">Terms of Service</Link>
+          <Link to="/privacy-policies"><TextRoll>Privacy Policies</TextRoll></Link>
+          <Link to="/terms-of-service"><TextRoll>Terms of Service</TextRoll></Link>
         </div>
         {/* SOCIAL */}
         <div className="footer-socials">

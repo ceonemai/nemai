@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "../../assets/images/LogogramFullColor.png";
+import { Line, RevealLines } from "../motion/Motion";
 import "./Intelligence.css";
 
 const svgProps = {
@@ -391,14 +392,15 @@ function Intelligence() {
             <div className="intel-inner">
                 <motion.div
                     className="intel-header"
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7 }}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
                     viewport={{ once: true, amount: 0.4 }}
                 >
-                    <h2>
-                        Not just numbers. <span className="brand">Answers about you.</span>
-                    </h2>
+                    <RevealLines>
+                        <Line>Not just numbers.</Line>
+                        <Line><span className="brand">Answers about you.</span></Line>
+                    </RevealLines>
                     <p>
                         Ask a question and watch NEM AI turn your own health data into
                         insights you can understand and act on.
