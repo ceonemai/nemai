@@ -350,6 +350,102 @@ function Phone({ mode, reducedMotion }) {
   );
 }
 
+/* ---------- The same handset seen from the back: frosted glass and the triple camera ---------- */
+
+/* One lens: titanium surround, dark coated glass with concentric rings, a small glint. */
+function Lens({ x, y, r }) {
+  return (
+    <group position={[x, y, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.03]}>
+        <cylinderGeometry args={[r, r * 1.04, 0.06, 48]} />
+        <meshPhysicalMaterial {...FRAME} color="#d3dce8" roughness={0.2} />
+      </mesh>
+      <mesh position={[0, 0, 0.0605]}>
+        <ringGeometry args={[r * 0.74, r * 0.92, 48]} />
+        <meshPhysicalMaterial color="#232b36" metalness={0.6} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 0, 0.061]}>
+        <circleGeometry args={[r * 0.74, 48]} />
+        <meshPhysicalMaterial color="#0a1018" roughness={0.05} metalness={0.2} clearcoat={1} clearcoatRoughness={0.02} />
+      </mesh>
+      <mesh position={[0, 0, 0.0615]}>
+        <ringGeometry args={[r * 0.38, r * 0.46, 48]} />
+        <meshBasicMaterial color="#1f3550" transparent opacity={0.85} />
+      </mesh>
+      <mesh position={[0, 0, 0.062]}>
+        <circleGeometry args={[r * 0.2, 32]} />
+        <meshBasicMaterial color="#131c2a" />
+      </mesh>
+      <mesh position={[-r * 0.3, r * 0.32, 0.0625]}>
+        <circleGeometry args={[r * 0.09, 20]} />
+        <meshBasicMaterial color="#9fb6d2" transparent opacity={0.55} />
+      </mesh>
+    </group>
+  );
+}
+
+function PhoneBack() {
+  const body = useMemo(() => bodyGeometry(), []);
+  const glass = useMemo(() => flatGeometry(GLASS_W - 0.004, GLASS_H - 0.004, CORNER - EDGE - 0.002), []);
+  const plateauSize = PHONE_W * 0.47;
+  const plateau = useMemo(() => {
+    const geometry = new THREE.ExtrudeGeometry(squircleShape(plateauSize, plateauSize, plateauSize * 0.24), {
+      depth: 0.016,
+      curveSegments: 1,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.012,
+      bevelSegments: 4,
+    });
+    geometry.computeVertexNormals();
+    return geometry;
+  }, [plateauSize]);
+  const face = PHONE_D / 2;
+  const side = PHONE_W / 2 + 0.002;
+  const at = (fromTop) => PHONE_H / 2 - fromTop * PHONE_H;
+  const px = -PHONE_W / 2 + 0.07 + plateauSize / 2;
+  const py = PHONE_H / 2 - 0.07 - plateauSize / 2;
+  const r = plateauSize * 0.215;
+  const o = plateauSize * 0.245;
+
+  // Seen from the back, the keys swap sides: action and volume are on the right here.
+  return (
+    <group>
+      <mesh geometry={body}>
+        <meshPhysicalMaterial {...FRAME} />
+      </mesh>
+      {/* Frosted matte back glass, tinted like the frame. No logo. */}
+      <mesh geometry={glass} position={[0, 0, face + 0.0006]}>
+        <meshPhysicalMaterial color="#b4c3d6" roughness={0.6} metalness={0.2} clearcoat={0.35} clearcoatRoughness={0.55} />
+      </mesh>
+      <group position={[px, py, face + 0.001]}>
+        <mesh geometry={plateau}>
+          <meshPhysicalMaterial color="#c3d0e0" roughness={0.18} metalness={0.3} clearcoat={1} clearcoatRoughness={0.08} />
+        </mesh>
+        <group position={[0, 0, 0.028]}>
+          <Lens x={-o} y={o} r={r} />
+          <Lens x={-o} y={-o} r={r} />
+          <Lens x={o * 0.95} y={0} r={r} />
+          {/* flash and the small depth-sensor dot */}
+          <mesh position={[o, o * 1.05, 0.004]}>
+            <circleGeometry args={[r * 0.36, 32]} />
+            <meshPhysicalMaterial color="#e9e3cf" roughness={0.35} />
+          </mesh>
+          <mesh position={[o, -o * 1.05, 0.004]}>
+            <circleGeometry args={[r * 0.22, 32]} />
+            <meshBasicMaterial color="#161c26" />
+          </mesh>
+        </group>
+      </group>
+      <SideButton x={side} y={at(0.215)} length={PHONE_H * 0.034} />
+      <SideButton x={side} y={at(0.295)} length={PHONE_H * 0.058} />
+      <SideButton x={side} y={at(0.37)} length={PHONE_H * 0.058} />
+      <SideButton x={-side} y={at(0.335)} length={PHONE_H * 0.1} />
+      <SideButton x={-side} y={at(0.635)} length={PHONE_H * 0.06} flush />
+    </group>
+  );
+}
+
 /* Soft contact shadow under the phones, so they sit in space instead of floating flat. */
 function ContactShadow({ shadowRef, width }) {
   const texture = useMemo(() => softShadowTexture(), []);
@@ -401,12 +497,16 @@ function Numi({ height, reducedMotion }) {
 // Both lean ~25-30 degrees and turn a little in depth, like a product shot.
 const FRONT = { rot: [0.08, -0.2, 0.28], z: 0.25 };
 const BACK = { rot: [0.12, 0.24, 0.34], z: -0.9 };
+// A third handset behind the Home phone, turned to show its back and triple camera.
+const REAR = { rot: [0.1, 0.32, 0.3], z: -2 };
 // Dev only: /?phone-front shows one phone straight on, to compare with the reference photo.
 const FRONT_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-front");
+const BACK_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-back");
 
 function Stage({ reducedMotion, progress, pointer }) {
   const frontRig = useRef();
   const backRig = useRef();
+  const rearRig = useRef();
   const numiRig = useRef();
   const shadow = useRef();
   const { viewport, camera, size } = useThree();
@@ -418,7 +518,10 @@ function Stage({ reducedMotion, progress, pointer }) {
   const frontX = pw * (narrow ? 0.26 : 0.42);
   const backX = -pw * (narrow ? 0.36 : 0.56);
   const frontDy = ph * 0.08;
+
   const backDy = -ph * 0.06;
+  const rearX = backX - pw * 0.4;
+  const rearDy = ph * 0.3;
   // Before scrolling the phones peek up below the headline; scrolling lifts them to the centre.
   const startTop = view.height / 2 - view.height * (narrow ? 0.78 : 0.74);
   const startY = startTop - ph * 0.5 - frontDy;
@@ -428,7 +531,7 @@ function Stage({ reducedMotion, progress, pointer }) {
   const exitX = narrow ? 0 : Math.min(view.width * 0.18, 1.6);
 
   useFrame((state, delta) => {
-    if (FRONT_VIEW) return;
+    if (FRONT_VIEW || BACK_VIEW) return;
     const p = clamp01(progress.current.value);
     const e = ease(p / 0.7);
     const f = reducedMotion ? 0 : ease((p - 0.66) / 0.34);
@@ -456,6 +559,7 @@ function Stage({ reducedMotion, progress, pointer }) {
     };
     place(frontRig.current, FRONT, frontX, frontDy, 0, 1);
     place(backRig.current, BACK, backX, backDy, 1.9, 0.6);
+    place(rearRig.current, REAR, rearX, rearDy, 3.1, 0.4);
 
     if (shadow.current) {
       shadow.current.position.set((frontX + backX) / 2 + x * exitX, baseY - ph * 0.56, -1.2 - x * 1.4);
@@ -471,6 +575,20 @@ function Stage({ reducedMotion, progress, pointer }) {
     }
   });
 
+  if (BACK_VIEW) {
+    // The reference shot: back phone upper left, a front phone overlapping it lower right.
+    const s = Math.min(view.height * 0.7 / PHONE_H, view.width * 0.4 / PHONE_W);
+    return (
+      <>
+        <group position={[-PHONE_W * s * 0.42, PHONE_H * s * 0.08, -0.6]} rotation={[0, -0.22, 0]} scale={s}>
+          <PhoneBack />
+        </group>
+        <group position={[PHONE_W * s * 0.42, -PHONE_H * s * 0.08, 0.2]} rotation={[0, -0.3, 0]} scale={s}>
+          <Phone mode="home" reducedMotion />
+        </group>
+      </>
+    );
+  }
   if (FRONT_VIEW) {
     return (
       <group scale={Math.min(view.height * 0.86 / PHONE_H, view.width * 0.8 / PHONE_W)}>
@@ -485,6 +603,11 @@ function Stage({ reducedMotion, progress, pointer }) {
       <group ref={backRig} position={[backX, startY + backDy, BACK.z]} rotation={BACK.rot} scale={scale}>
         <Phone mode="home" reducedMotion={reducedMotion} />
       </group>
+      {!narrow && (
+        <group ref={rearRig} position={[rearX, startY + rearDy, REAR.z]} rotation={REAR.rot} scale={scale}>
+          <PhoneBack />
+        </group>
+      )}
       <group ref={frontRig} position={[frontX, startY + frontDy, FRONT.z]} rotation={FRONT.rot} scale={scale}>
         <Phone mode="chat" reducedMotion={reducedMotion} />
       </group>

@@ -28,20 +28,34 @@
     radial-gradient(ellipse 70% 45% at 50% 46%, rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(180deg, #e3f5fb 0%, #eefbfd 38%, #f4fdfb 62%, #e8f7f5 100%);
 }
-.ah-aurora { position: absolute; left: -15%; width: 130%; border-radius: 50%; filter: blur(70px); opacity: 0.32; mix-blend-mode: multiply; }
-.ah-aurora-a { top: -8%; height: 42%; background: linear-gradient(90deg, transparent 5%, rgba(110, 231, 183, 0.7), rgba(89, 224, 244, 0.75), rgba(167, 155, 255, 0.55), transparent 95%); }
-.ah-aurora-b { top: 8%; height: 30%; background: linear-gradient(90deg, rgba(120, 180, 255, 0.45), transparent 45%, rgba(159, 236, 184, 0.6)); }
-.ah-ice {
+/* Northern lights: three soft ribbons above the mountains, low opacity, drifting slowly. */
+.ah-aurora {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.26;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.ah-aurora-a { top: 2%; height: 26%; background: linear-gradient(90deg, transparent 6%, rgba(139, 218, 161, 0.85) 28%, rgba(89, 224, 244, 0.9) 52%, rgba(159, 236, 184, 0.7) 74%, transparent 94%); transform: rotate(-4deg); }
+.ah-aurora-b { top: 14%; height: 18%; opacity: 0.2; background: linear-gradient(90deg, transparent 10%, rgba(89, 224, 244, 0.8) 40%, transparent 62%, rgba(33, 135, 170, 0.55) 82%, transparent 96%); transform: rotate(3deg); }
+.ah-aurora-c { top: 24%; height: 14%; opacity: 0.16; background: linear-gradient(90deg, transparent 20%, rgba(204, 236, 212, 0.9) 50%, transparent 80%); }
+
+/* Polar mountains along the horizon */
+.ah-mountains {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 46%;
-  background: url("../../assets/images/arctic-bg.webp") center bottom / cover no-repeat;
-  opacity: 0.42;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  width: 100%;
+  height: 52%;
+  pointer-events: none;
 }
+.ah-ridge-far { opacity: 0.75; }
+.ah-ridge-mid { opacity: 0.9; }
+@media (max-width: 560px) { .ah-mountains { height: 34%; } }
 /* Brand watermark: the full-colour logogram, very large and faded, softly masked at its
    edges. It drifts up a little as you scroll (--p), nothing more. */
 .ah-mark {
@@ -50,11 +64,11 @@
   top: 50%;
   width: min(78vw, 1240px);
   height: auto;
-  opacity: 0.2;
-  filter: saturate(1.15);
+  opacity: 0.3;
+  filter: saturate(1.2);
   transform: translate(-50%, calc(-46% - var(--p) * 6svh));
-  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
   pointer-events: none;
   user-select: none;
 }
@@ -184,7 +198,7 @@
   .ah-copy { padding-top: 104px; }
   .home .ah-copy h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; letter-spacing: -0.04em; }
   .home .ah-copy > p.ah-sub { font-size: clamp(20px, 5.6vw, 26px); margin-top: 8px; }
-  .ah-mark { width: 124vw; opacity: 0.18; transform: translate(-50%, calc(-62% - var(--p) * 6svh)); }
+  .ah-mark { width: 124vw; opacity: 0.26; transform: translate(-50%, calc(-62% - var(--p) * 6svh)); }
   .home .ah-copy > p.ah-desc { margin-top: 14px; font-size: 15px; }
   .ah-actions { margin-top: 22px; }
   .ah-cta { padding: 7px 14px 7px 7px; border-radius: 18px; }
@@ -206,9 +220,15 @@
   .ah-copy .ah-actions { animation: home-enter 900ms var(--ease-out-expo) 880ms both; }
   .ah-stage { animation: ah-stage-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) 950ms both; }
   .ah-sky { animation: ah-fade 1.2s ease both; }
+  .ah-aurora-a { animation: ah-aurora-a 32s ease-in-out infinite alternate; }
+  .ah-aurora-b { animation: ah-aurora-b 26s ease-in-out -8s infinite alternate; }
+  .ah-aurora-c { animation: ah-aurora-c 38s ease-in-out -15s infinite alternate; }
 }
 @keyframes ah-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ah-mark-in { from { opacity: 0; } }
+@keyframes ah-aurora-a { from { transform: translateX(-5%) rotate(-4deg) scaleY(0.9); } to { transform: translateX(5%) rotate(-1deg) scaleY(1.12); } }
+@keyframes ah-aurora-b { from { transform: translateX(4%) rotate(3deg) scaleY(1.1); } to { transform: translateX(-4%) rotate(0deg) scaleY(0.85); } }
+@keyframes ah-aurora-c { from { transform: translateX(-3%) scaleY(0.9); opacity: 0.1; } to { transform: translateX(3%) scaleY(1.2); opacity: 0.2; } }
 /* No scale here: the WebGL canvas measures its box with transforms applied. */
 @keyframes ah-stage-in {
   from { opacity: 0; filter: blur(14px); transform: translateY(40px); }
