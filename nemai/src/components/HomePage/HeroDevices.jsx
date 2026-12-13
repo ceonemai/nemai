@@ -14,6 +14,8 @@ import "./HeroDevices.css";
 const RATIO = 149.6 / 71.5; // body height / width
 const FRONT_VIEW = import.meta.env.DEV && new URLSearchParams(window.location.search).has("phone-front");
 
+const EDGE_LAYERS = Array.from({ length: 12 }, (_, i) => i + 1);
+
 const ease = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -64,7 +66,11 @@ function Device({ mode, side, width, reducedMotion, active }) {
   const host = useScreen(mode, width, reducedMotion, active);
   return (
     <div className={`dev dev--${side}`} style={{ fontSize: `${width}px` }}>
-      <span className="dev-side" />
+      {/* The band depth: stacked copies of the same rounded outline, so the metal edge
+          follows the corners exactly as the phone turns. */}
+      {EDGE_LAYERS.map((k) => (
+        <span className={`dev-edge${k === 3 || k === 4 ? " dev-edge-hi" : ""}${k === 12 ? " dev-edge-back" : ""}`} style={{ "--k": k }} key={k} />
+      ))}
       <span className="dev-key dev-key-action" />
       <span className="dev-key dev-key-up" />
       <span className="dev-key dev-key-down" />
@@ -111,19 +117,20 @@ export default function HeroDevices({ progress, placeRef, reducedMotion, active 
       const exitX = narrow ? 0 : Math.min(w * 0.12, 200) * x;
       const turn = (1 - e) * 4.5 - x * 17;
       if (frontRig.current) {
-        const cx = (narrow ? 0 : pw * 0.26) + exitX;
+        const cx = (narrow ? 0 : pw * 0.4) + exitX;
         frontRig.current.style.transform = `translate3d(${(cx - pw / 2).toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
         frontRig.current.style.setProperty("--ry", `${(-19 + turn).toFixed(2)}deg`);
       }
       if (backRig.current) {
         const bw = pw * 0.88;
-        const cx = -pw * 0.8 + exitX;
+        // Just behind the chat phone, overlapping it by ~8% of a phone width.
+        const cx = -pw * 0.46 + exitX;
         backRig.current.style.transform = `translate3d(${(cx - bw / 2).toFixed(1)}px, ${(top + ph * 0.09).toFixed(1)}px, 0)`;
         backRig.current.style.setProperty("--ry", `${(19 - turn).toFixed(2)}deg`);
       }
       if (numiRig.current) {
-        const nh = ph * (narrow ? 0.28 : 0.36);
-        const cx = (narrow ? pw * 0.62 : pw * 0.94 + (1 - e) * 40) + exitX;
+        const nh = ph * (narrow ? 0.28 : 0.29);
+        const cx = (narrow ? pw * 0.62 : pw * 1.05 + (1 - e) * 40) + exitX;
         numiRig.current.style.transform = `translate3d(${(cx - nh * 0.45).toFixed(1)}px, ${(top + ph * 0.7 - nh).toFixed(1)}px, 0)`;
       }
     };
@@ -179,7 +186,7 @@ export default function HeroDevices({ progress, placeRef, reducedMotion, active 
         </div>
       </div>
       <div className="hd-numi" ref={numiRig}>
-        <img src={numiWave} alt="" style={{ height: `${ph * (narrow ? 0.28 : 0.36)}px` }} decoding="async" />
+        <img src={numiWave} alt="" style={{ height: `${ph * (narrow ? 0.28 : 0.29)}px` }} decoding="async" />
         <span className="hd-mound" />
       </div>
     </div>

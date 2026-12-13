@@ -66,9 +66,9 @@
   width: min(62vw, 980px);
   max-width: 92vw;
   height: auto;
-  opacity: 0.56;
+  opacity: 0.36;
   filter: saturate(1.2);
-  transform: translate(-50%, calc(-50% - var(--p) * 6svh));
+  transform: translate(calc(-50% - 4vw), calc(-50% - var(--p) * 6svh));
   -webkit-mask-image: radial-gradient(farthest-side, #000 78%, transparent 100%);
   mask-image: radial-gradient(farthest-side, #000 78%, transparent 100%);
   pointer-events: none;
@@ -144,7 +144,7 @@
 .ah-cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ah-card {
   --q: clamp(0, calc((var(--p) - 0.32 - var(--i) * 0.07) * 4), 1);
-  --off: calc(24svh + 300px);
+  --off: calc(24svh + 330px);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -197,7 +197,7 @@
   .ah-copy { padding-top: 104px; }
   .home .ah-copy h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; letter-spacing: -0.04em; }
   .home .ah-copy > p.ah-sub { font-size: clamp(20px, 5.6vw, 26px); margin-top: 8px; }
-  .ah-mark { top: 34%; width: 88vw; opacity: 0.52; }
+  .ah-mark { top: 34%; width: 88vw; opacity: 0.34; transform: translate(calc(-50% - 3vw), calc(-50% - var(--p) * 6svh)); }
   .home .ah-copy > p.ah-desc { margin-top: 14px; font-size: 15px; }
   .ah-actions { margin-top: 22px; }
   .ah-cta { padding: 7px 14px 7px 7px; border-radius: 18px; }

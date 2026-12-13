@@ -45,9 +45,7 @@
     linear-gradient(160deg, #55585e 0%, #2a2b2f 14%, #1d1e21 42%, #26272b 70%, #444750 100%);
   box-shadow:
     inset 0 0 0 max(0.6px, 0.0016em) rgba(226, 232, 240, 0.55),
-    inset 0 0 0 max(1.2px, 0.0034em) rgba(10, 11, 13, 0.9),
-    0 0.16em 0.3em -0.1em rgba(16, 46, 58, 0.32),
-    0 0.04em 0.08em rgba(16, 46, 58, 0.18);
+    inset 0 0 0 max(1.2px, 0.0034em) rgba(10, 11, 13, 0.9);
 }
 
 /* Cover glass: black border of even width, with a faint line where it meets the band. */
@@ -92,21 +90,23 @@
   pointer-events: none;
 }
 
-/* The band's depth, seen as the phone turns: a slab hinged on the near edge. */
-.dev-side {
+/* The band depth: 12 copies of the body outline stepped back in Z, so the metal edge follows
+   the corners exactly. Lighter near the front with one polished highlight, darker behind. */
+.dev-edge {
+  --l: calc(30% - var(--k) * 1.4%);
   position: absolute;
-  top: 0.07em;
-  bottom: 0.07em;
-  width: 0.115em;
-  border-radius: 0.06em;
-  background: linear-gradient(90deg, #2c2e32 0%, #9a9ea6 16%, #3a3c41 30%, #1b1c1f 62%, #2a2c30 86%, #5a5d63 100%);
+  inset: 0;
+  border-radius: 0.158em;
+  background: hsl(222 5% var(--l));
+  transform: translateZ(calc(var(--k) * -0.0042em));
 }
-.dev--right .dev-side { left: 100%; margin-left: -0.012em; transform-origin: left center; transform: rotateY(90deg); }
-.dev--left .dev-side { right: 100%; margin-right: -0.012em; transform-origin: right center; transform: rotateY(-90deg); }
+.dev-edge-hi { background: hsl(220 6% 50%); }
+.dev-edge-back { box-shadow: 0 0.12em 0.26em -0.1em rgba(16, 46, 58, 0.34); }
 
 /* Slim keys that barely stand proud of the band. */
 .dev-key {
   position: absolute;
+  transform: translateZ(-0.025em);
   width: 0.009em;
   border-radius: 0.004em;
   background: linear-gradient(90deg, #17181a, #5b5e64 50%, #202124);
