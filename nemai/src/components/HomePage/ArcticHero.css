@@ -28,30 +28,61 @@
     radial-gradient(ellipse 70% 45% at 50% 46%, rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(180deg, #e3f5fb 0%, #eefbfd 38%, #f4fdfb 62%, #e8f7f5 100%);
 }
-.ah-aurora { position: absolute; left: -15%; width: 130%; border-radius: 50%; filter: blur(60px); opacity: 0.55; mix-blend-mode: multiply; }
-.ah-aurora-a { top: -8%; height: 42%; background: linear-gradient(90deg, transparent 5%, rgba(110, 231, 183, 0.7), rgba(89, 224, 244, 0.75), rgba(167, 155, 255, 0.55), transparent 95%); }
-.ah-aurora-b { top: 8%; height: 30%; background: linear-gradient(90deg, rgba(120, 180, 255, 0.45), transparent 45%, rgba(159, 236, 184, 0.6)); }
-.ah-ice {
+/* Northern lights: three soft ribbons above the mountains, low opacity, drifting slowly. */
+.ah-aurora {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.26;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.ah-aurora-a { top: 2%; height: 26%; background: linear-gradient(90deg, transparent 6%, rgba(139, 218, 161, 0.85) 28%, rgba(89, 224, 244, 0.9) 52%, rgba(159, 236, 184, 0.7) 74%, transparent 94%); transform: rotate(-4deg); }
+.ah-aurora-b { top: 14%; height: 18%; opacity: 0.2; background: linear-gradient(90deg, transparent 10%, rgba(89, 224, 244, 0.8) 40%, transparent 62%, rgba(33, 135, 170, 0.55) 82%, transparent 96%); transform: rotate(3deg); }
+.ah-aurora-c { top: 24%; height: 14%; opacity: 0.16; background: linear-gradient(90deg, transparent 20%, rgba(204, 236, 212, 0.9) 50%, transparent 80%); }
+
+/* Polar mountains along the horizon */
+.ah-mountains {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  width: 100%;
   height: 52%;
-  background: url("../../assets/images/arctic-bg.webp") center bottom / cover no-repeat;
-  opacity: 0.6;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+  pointer-events: none;
 }
+.ah-ridge-far { opacity: 0.75; }
+.ah-ridge-mid { opacity: 0.9; }
+@media (max-width: 560px) { .ah-mountains { height: 34%; } }
+/* Brand watermark: the full-colour logogram, very large and faded, softly masked at its
+   edges. It drifts up a little as you scroll (--p), nothing more. */
+.ah-mark {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  /* Whole mark visible and centred on the page, behind the headline */
+  width: min(62vw, 980px);
+  max-width: 92vw;
+  height: auto;
+  opacity: 0.36;
+  filter: saturate(1.2);
+  transform: translate(calc(-50% - 4vw), calc(-50% - var(--p) * 6svh));
+  -webkit-mask-image: radial-gradient(farthest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(farthest-side, #000 78%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+}
+
 /* The sky and the 3D stage melt into the fixed world layer, so there is no edge between hero and Meet. */
-.ah-sky,
-.ah-stage {
+.ah-sky {
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--seam) - 1%), transparent 100%);
   mask-image: linear-gradient(180deg, #000 calc(100% - var(--seam) - 1%), transparent 100%);
 }
 
-/* WebGL stage */
+/* Phone stage (HeroDevices): each phone fades out at its own lower edge. */
 .ah-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.ah-canvas { position: absolute !important; inset: 0; }
 
 /* Headline */
 .ah-copy {
@@ -73,14 +104,23 @@
 .home .ah-copy h1 {
   margin-top: 0;
   color: #12333a;
-  font-size: clamp(48px, 7.9vw, 124px);
+  font-size: clamp(38px, 5.9vw, 88px);
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
-.ah-copy h1 em { font-style: normal; font-weight: 600; letter-spacing: -0.05em; }
-.home .ah-copy > p { max-width: 560px; margin-top: 20px; color: #48676a; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.6; }
+/* Three clear sizes: the headline is the largest, the tagline medium, the description smallest. */
+.home .ah-copy > p.ah-sub {
+  max-width: none;
+  margin-top: clamp(10px, 1.4svh, 16px);
+  font-size: clamp(22px, 2.9vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.home .ah-copy .ah-sub em { font-style: normal; font-weight: 600; }
+.home .ah-copy > p.ah-desc { max-width: 540px; margin-top: 18px; color: #48676a; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; }
 .ah-actions { display: flex; justify-content: center; margin-top: 30px; }
 
 /* Download: a frosted glass pill that sits clearly above the scene */
@@ -99,29 +139,26 @@
 .ah-cta .download-badge:disabled { opacity: 1; }
 .ah-cta .download-note { max-width: 130px; color: #3f6266; font-size: 12px; line-height: 1.35; text-align: left; }
 
-/* Floating metric cards settle in around the phone as it rises: short travel, slight tilt,
-   blur-to-sharp, then a few pixels of pointer parallax (--mx / --my from ArcticHero.jsx). */
+/* Metric cards: two quiet, aligned pairs tucked beside the phones. They fade in as the
+   phones rise, with a few pixels of pointer parallax (--mx / --my from ArcticHero.jsx). */
 .ah-cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ah-card {
   --q: clamp(0, calc((var(--p) - 0.32 - var(--i) * 0.07) * 4), 1);
-  --off: calc(16.6svh + 170px);
+  --off: calc(24svh + 330px);
   position: absolute;
   left: 50%;
   top: 50%;
   opacity: var(--q);
-  filter: blur(calc((1 - var(--q)) * 8px));
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--dx) * (1 + (1 - var(--q)) * 0.22)), calc(var(--dy) + (1 - var(--q)) * 28px))
-    translate(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px))
-    rotate(calc((1 - var(--q)) * var(--tilt)))
-    scale(calc(0.94 + var(--q) * 0.06));
+    translate(var(--dx), calc(var(--dy) + (1 - var(--q)) * 18px))
+    translate(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px));
 }
-.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -17svh; --tilt: -3deg; --depth: 10; }
-.ah-card-distance { --dx: calc(var(--off) + 10px); --dy: -24svh; --tilt: 3deg; --depth: 14; }
-.ah-card-exercise { --dx: calc(var(--off) * -1 - 30px); --dy: 15svh; --tilt: 2deg; --depth: 8; }
-.ah-card-activity { --dx: calc(var(--off) + 70px); --dy: 0svh; --tilt: -2deg; --depth: 12; }
-.ah-card .hero-float-card { width: clamp(170px, 15vw, 215px); box-shadow: 0 22px 48px rgba(33, 135, 170, 0.18); }
+.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -7svh; --depth: 6; }
+.ah-card-exercise { --dx: calc(var(--off) * -1); --dy: 7svh; --depth: 6; }
+.ah-card-distance { --dx: var(--off); --dy: -7svh; --depth: 8; }
+.ah-card-activity { --dx: var(--off); --dy: 7svh; --depth: 8; }
+.ah-card .hero-float-card { width: clamp(160px, 12.5vw, 190px); box-shadow: 0 12px 30px rgba(24, 80, 96, 0.1); }
 
 .ah-cards-grid { display: none; }
 
@@ -153,13 +190,15 @@
 }
 
 @media (max-width: 860px) {
-  .home .ah-copy h1 { font-size: clamp(44px, 8.6vw, 72px); line-height: 0.98; }
+  .home .ah-copy h1 { font-size: clamp(36px, 6.8vw, 56px); line-height: 0.98; }
 }
 
 @media (max-width: 560px) {
   .ah-copy { padding-top: 104px; }
-  .home .ah-copy h1 { font-size: clamp(40px, 11.6vw, 58px); line-height: 1; letter-spacing: -0.04em; }
-  .home .ah-copy > p { margin-top: 16px; }
+  .home .ah-copy h1 { font-size: clamp(32px, 9.4vw, 44px); line-height: 1.02; letter-spacing: -0.04em; }
+  .home .ah-copy > p.ah-sub { font-size: clamp(20px, 5.6vw, 26px); margin-top: 8px; }
+  .ah-mark { top: 34%; width: 88vw; opacity: 0.34; transform: translate(calc(-50% - 3vw), calc(-50% - var(--p) * 6svh)); }
+  .home .ah-copy > p.ah-desc { margin-top: 14px; font-size: 15px; }
   .ah-actions { margin-top: 22px; }
   .ah-cta { padding: 7px 14px 7px 7px; border-radius: 18px; }
   .ah-cta .download-badge { width: 132px; }
@@ -168,19 +207,27 @@
 
 @media (max-height: 700px) and (min-width: 861px) {
   .ah-copy { padding-top: 96px; }
-  .home .ah-copy h1 { font-size: clamp(40px, 6.6vw, 88px); }
+  .home .ah-copy h1 { font-size: clamp(34px, 5vw, 66px); }
 }
 
 
 /* One orchestrated page-load moment: headline lines rise out of their masks,
    then the subtext fades, then the CTA, then the 3D scene settles in. */
 @media (prefers-reduced-motion: no-preference) {
-  .ah-copy > p { animation: ah-fade 900ms ease 720ms both; }
+  .ah-mark { animation: ah-mark-in 2.4s ease 200ms both; }
+  .ah-copy > p.ah-desc { animation: ah-fade 900ms ease 720ms both; }
   .ah-copy .ah-actions { animation: home-enter 900ms var(--ease-out-expo) 880ms both; }
   .ah-stage { animation: ah-stage-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) 950ms both; }
   .ah-sky { animation: ah-fade 1.2s ease both; }
+  .ah-aurora-a { animation: ah-aurora-a 32s ease-in-out infinite alternate; }
+  .ah-aurora-b { animation: ah-aurora-b 26s ease-in-out -8s infinite alternate; }
+  .ah-aurora-c { animation: ah-aurora-c 38s ease-in-out -15s infinite alternate; }
 }
 @keyframes ah-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ah-mark-in { from { opacity: 0; } }
+@keyframes ah-aurora-a { from { transform: translateX(-5%) rotate(-4deg) scaleY(0.9); } to { transform: translateX(5%) rotate(-1deg) scaleY(1.12); } }
+@keyframes ah-aurora-b { from { transform: translateX(4%) rotate(3deg) scaleY(1.1); } to { transform: translateX(-4%) rotate(0deg) scaleY(0.85); } }
+@keyframes ah-aurora-c { from { transform: translateX(-3%) scaleY(0.9); opacity: 0.1; } to { transform: translateX(3%) scaleY(1.2); opacity: 0.2; } }
 /* No scale here: the WebGL canvas measures its box with transforms applied. */
 @keyframes ah-stage-in {
   from { opacity: 0; filter: blur(14px); transform: translateY(40px); }

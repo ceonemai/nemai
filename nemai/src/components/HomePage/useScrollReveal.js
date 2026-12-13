@@ -13,7 +13,7 @@ const GROUPS = [
   ".about-mark",
   ".about-grid > div:last-child .section-heading > :not(h2)",
   ".about-placeholder",
-  ".final-panel > :not(.final-star):not(h2)",
+  ".final-panel > :not(.final-star):not(.final-numi):not(h2)",
 ];
 
 export default function useScrollReveal() {

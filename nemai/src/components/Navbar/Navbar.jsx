@@ -90,7 +90,6 @@ function Navbar() {
             }}
           >
             <TextRoll>About</TextRoll>
-            <span className="nav-index" aria-hidden="true">01</span>
           </a>
         </li>
 
@@ -103,7 +102,6 @@ function Navbar() {
             }}
           >
             <TextRoll>Blog</TextRoll>
-            <span className="nav-index" aria-hidden="true">02</span>
           </a>
         </li>
 
@@ -114,7 +112,6 @@ function Navbar() {
             rel="noopener noreferrer"
           >
             <TextRoll>Docs</TextRoll>
-            <span className="nav-index" aria-hidden="true">03</span>
           </a>
         </li>
 
@@ -175,7 +172,6 @@ function Navbar() {
           style={{ "--mi": 0 }}
         >
           <span className="mobile-link-mask"><span className="mobile-link-text">About</span></span>
-          <span className="nav-index" aria-hidden="true">01</span>
         </a>
 
         <a
@@ -189,7 +185,6 @@ function Navbar() {
           style={{ "--mi": 1 }}
         >
           <span className="mobile-link-mask"><span className="mobile-link-text">Blog</span></span>
-          <span className="nav-index" aria-hidden="true">02</span>
         </a>
 
         <a
@@ -201,7 +196,6 @@ function Navbar() {
           onClick={closeMobileMenu}
         >
           <span className="mobile-link-mask"><span className="mobile-link-text">Docs</span></span>
-          <span className="nav-index" aria-hidden="true">03</span>
         </a>
 
         <div className="mobile-menu-divider" aria-hidden="true"></div>

@@ -1,11 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import logomark from "../../assets/images/LogogramFullColor.png";
 import DownloadCTA from "./DownloadCTA";
 import MetricCard from "./MetricCard";
-import PhoneCarousel from "./PhoneCarousel";
 import { Line, RevealLines } from "../motion/Motion";
+import HeroDevices from "./HeroDevices";
 import "./ArcticHero.css";
-
-const ArcticHeroScene = lazy(() => import("./ArcticHeroScene"));
 
 
 const cards = [
@@ -15,19 +14,53 @@ const cards = [
   { key: "activity", className: "hero-card-activity", label: "Example app data: 239 kilocalories of active energy.", value: 239, unit: " kcal" },
 ];
 
-function supportsWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
+/* Layered polar mountains: far ridges paler (atmospheric perspective), snow on the peaks. */
+const RIDGES = [
+  { id: "far", top: "#d6ecf3", bottom: "#eef8fa", points: [[0, 250], [90, 196], [170, 228], [262, 150], [340, 206], [432, 142], [520, 198], [612, 164], [706, 112], [792, 178], [884, 146], [962, 194], [1054, 128], [1150, 190], [1244, 150], [1332, 204], [1440, 164]] },
+  { id: "mid", top: "#bfdfea", bottom: "#e9f6f7", points: [[0, 300], [110, 228], [200, 276], [312, 198], [404, 262], [502, 222], [592, 282], [702, 208], [820, 286], [932, 226], [1032, 276], [1132, 204], [1242, 266], [1342, 230], [1440, 270]] },
+  { id: "near", top: "#cfe8ef", bottom: "#f6fcfc", points: [[0, 346], [140, 290], [262, 334], [384, 294], [522, 348], [662, 304], [802, 352], [942, 308], [1082, 348], [1222, 298], [1342, 334], [1440, 304]] },
+];
+
+function snowCap([x, y], depth) {
+  // A jagged white cap hanging down from a peak.
+  const d = depth;
+  return `M${x} ${y} L${x - d * 1.3} ${y + d} L${x - d * 0.6} ${y + d * 0.8} L${x - d * 0.2} ${y + d * 1.15} L${x + d * 0.4} ${y + d * 0.78} L${x + d * 1.25} ${y + d} Z`;
+}
+
+function PolarMountains() {
+  return (
+    <svg className="ah-mountains" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <defs>
+        {RIDGES.map((r) => (
+          <linearGradient key={r.id} id={`ah-ridge-${r.id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={r.top} />
+            <stop offset="1" stopColor={r.bottom} />
+          </linearGradient>
+        ))}
+        <linearGradient id="ah-snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4fbfc" />
+          <stop offset="1" stopColor="#ffffff" />
+        </linearGradient>
+      </defs>
+      {RIDGES.map((r, i) => {
+        const peaks = r.points.filter((p, k, a) => k > 0 && k < a.length - 1 && p[1] < a[k - 1][1] && p[1] < a[k + 1][1]);
+        return (
+          <g key={r.id} className={`ah-ridge ah-ridge-${r.id}`}>
+            <path d={`M${r.points.map((p) => p.join(" ")).join(" L")} V400 H0Z`} fill={`url(#ah-ridge-${r.id})`} />
+            {i < 2 && peaks.map((p) => <path key={p[0]} d={snowCap(p, i === 0 ? 14 : 18)} fill="#ffffff" opacity={i === 0 ? 0.7 : 0.9} />)}
+          </g>
+        );
+      })}
+      <path d="M0 372 Q360 350 720 366 T1440 360 V400 H0Z" fill="url(#ah-snow)" />
+    </svg>
+  );
 }
 
 export default function ArcticHero() {
   const sectionRef = useRef(null);
   const progress = useRef({ target: 0, value: 0, exitTarget: 0, exit: 0 });
-  const [webgl] = useState(supportsWebGL);
+  // Set by HeroDevices: moves the phones for the current eased scroll value.
+  const placeRef = useRef(null);
   const [visible, setVisible] = useState(true);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -48,7 +81,7 @@ export default function ArcticHero() {
   // Scroll progress through the pinned hero (0 at the top, 1 when the pin releases), and the
   // exit progress after it (0 at the release, 1 once the pinned scene has scrolled out).
   // The raw scroll position is eased every frame, so wheel steps glide instead of jumping,
-  // and the 3D scene and the HTML layers read the same smoothed values.
+  // and the phones and the HTML layers read the same smoothed values.
   useEffect(() => {
     const section = sectionRef.current;
     const track = section.querySelector(".ah-track");
@@ -70,6 +103,7 @@ export default function ArcticHero() {
       if (Math.abs(state.target - state.value) < 0.0004) state.value = state.target;
       if (Math.abs(state.exitTarget - state.exit) < 0.0004) state.exit = state.exitTarget;
       section.style.setProperty("--p", state.value.toFixed(4));
+      placeRef.current?.();
       const settled = state.value === state.target && state.exit === state.exitTarget;
       frame = settled ? 0 : window.requestAnimationFrame(tick);
       if (!frame) last = 0;
@@ -127,49 +161,40 @@ export default function ArcticHero() {
 
 
   return (
-    <section className={`ah-hero ${webgl ? "" : "ah-no-webgl"}`} id="hero" ref={sectionRef}>
+    <section className="ah-hero" id="hero" ref={sectionRef}>
       <div className="ah-track">
         <div className="ah-pin">
           <div className="ah-sky" aria-hidden="true">
             <div className="ah-aurora ah-aurora-a" />
             <div className="ah-aurora ah-aurora-b" />
-            <div className="ah-ice" />
+            <div className="ah-aurora ah-aurora-c" />
+            <PolarMountains />
+            {/* Brand watermark: the logogram, very large and faded, behind everything */}
+            <img className="ah-mark" src={logomark} alt="" width="1747" height="1481" decoding="async" />
           </div>
 
-          {webgl && (
-            <div
-              className="ah-stage"
-              role="img"
-              aria-label="3D phone showing the NEM AI app home screen with example wearable data and a chat about sleep, with Numi the polar bear beside it"
-            >
-              <Suspense fallback={null}>
-                <ArcticHeroScene
-                  reducedMotion={reducedMotion}
-                  active={active}
-                  progress={progress}
-                />
-              </Suspense>
-            </div>
-          )}
+          <div
+            className="ah-stage"
+            role="img"
+            aria-label="3D phone showing the NEM AI app home screen with example wearable data and a chat about sleep, with Numi the polar bear beside it"
+          >
+            <HeroDevices reducedMotion={reducedMotion} active={active} progress={progress} placeRef={placeRef} />
+          </div>
 
           <div className="ah-copy">
             <RevealLines as="h1" className="ah-title" instant delay={180}>
               <Line>Your Personal Health AI</Line>
+            </RevealLines>
+            <RevealLines as="p" className="ah-sub" instant delay={320}>
               <Line><em>Your health, understood.</em></Line>
             </RevealLines>
-            <p>Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
+            <p className="ah-desc">Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
             <div className="ah-actions">
               <div className="ah-cta">
                 <DownloadCTA placement="hero" />
               </div>
             </div>
           </div>
-
-          {!webgl && (
-            <div className="ah-fallback-phone">
-              <PhoneCarousel />
-            </div>
-          )}
 
           <div className="ah-cards">
             {cards.map((card, index) => (

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logomark from "../../assets/images/LogogramFullColor.png";
+import numiWave from "../../assets/images/numi-wave.webp";
 import DownloadCTA from "./DownloadCTA";
 import ArcticHero from "./ArcticHero";
 import ArcticWorld from "./ArcticWorld";
@@ -101,6 +102,7 @@ export default function HomePage() {
           <p>Meet your Personal Health AI.</p>
           <DownloadCTA placement="final" />
           <span className="final-star" aria-hidden="true">✳</span>
+          <img className="final-numi" src={numiWave} alt="" aria-hidden="true" loading="lazy" decoding="async" />
         </div>
       </section>
     </main>

@@ -6,9 +6,11 @@
  * Units below are iPhone points (393 x 852).
  */
 
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+
 export const SCREEN_PT_W = 393;
 export const SCREEN_PT_H = 852;
-const SCALE = 3;
 const FONT = '"Prometo", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif';
 
 const C = {
@@ -108,50 +110,73 @@ function chevronDown(g, x, y, color) {
   stroke(g, color, 1.7);
 }
 
-/* ---------- status bar ---------- */
+/* ---------- status bar (iOS layout) ---------- */
+
+// The real system font on Apple devices; Inter (self-hosted, OFL) as the look-alike elsewhere.
+const SYS_FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif';
+const ISLAND_CY = 26.5; // vertical centre of the Dynamic Island, in points
 
 function statusBar(g, time, battery, fg, cut) {
-  text(g, time, 40, 37, 17, fg, 600);
-  // bell with slash (silent mode)
-  const bx = 40 + g.measureText(time).width + 13;
+  const cy = ISLAND_CY;
+  // Time: semibold, centred in the area left of the island.
+  g.font = `600 17px ${SYS_FONT}`;
+  g.fillStyle = fg;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  if ("letterSpacing" in g) g.letterSpacing = "-0.2px";
+  g.fillText(time, 74, cy + 0.5);
+  if ("letterSpacing" in g) g.letterSpacing = "0px";
+
+  const bottom = cy + 5.5;
+  // Cellular: four ascending rounded bars.
+  const sx = 283;
+  [4.2, 6.4, 8.6, 11].forEach((h, i) => {
+    rr(g, sx + i * 4.7, bottom - h, 3, h, 0.9);
+    g.fillStyle = fg;
+    g.fill();
+  });
+  // Wi-Fi: a wedge and two filled arcs fanning out from one point.
+  const wx = 311.5;
+  const wy = bottom + 0.6;
+  const a0 = Math.PI * 1.25;
+  const a1 = Math.PI * 1.75;
+  g.fillStyle = fg;
   g.beginPath();
-  g.moveTo(bx - 5, 34);
-  g.quadraticCurveTo(bx - 5, 24, bx, 24);
-  g.quadraticCurveTo(bx + 5, 24, bx + 5, 34);
-  g.lineTo(bx + 6.5, 35.5);
-  g.lineTo(bx - 6.5, 35.5);
+  g.moveTo(wx, wy);
+  g.arc(wx, wy, 4.2, a0, a1);
   g.closePath();
+  g.fill();
+  [[6.2, 8.6], [10.4, 12.6]].forEach(([r0, r1]) => {
+    g.beginPath();
+    g.arc(wx, wy, r1, a0, a1);
+    g.arc(wx, wy, r0, a1, a0, true);
+    g.closePath();
+    g.fill();
+  });
+  // Battery: translucent body, solid fill for the charge, the percentage knocked out of it.
+  const bx = 326;
+  const bw = 25;
+  const bh = 12;
+  const by = cy - bh / 2;
+  g.save();
+  g.globalAlpha = 0.35;
+  rr(g, bx, by, bw, bh, 3.8);
   g.fillStyle = fg;
   g.fill();
-  g.beginPath();
-  g.moveTo(bx - 7, 23);
-  g.lineTo(bx + 7, 38);
-  stroke(g, cut, 3.2);
-  g.beginPath();
-  g.moveTo(bx - 7, 23);
-  g.lineTo(bx + 7, 38);
-  stroke(g, fg, 1.5);
-  // signal bars
-  [5, 7.5, 10, 12.5].forEach((h, i) => {
-    rr(g, 281 + i * 5, 36 - h, 3.2, h, 1);
-    g.fillStyle = fg;
-    g.globalAlpha *= i < 3 ? 1 : 0.4;
-    g.fill();
-    g.globalAlpha /= i < 3 ? 1 : 0.4;
-  });
-  // wifi
-  [10, 6.5, 3].forEach((r) => {
-    g.beginPath();
-    g.arc(313, 36, r, Math.PI * 1.25, Math.PI * 1.75);
-    stroke(g, fg, 2.2);
-  });
-  // battery
-  rr(g, 328, 25, 27, 13, 4);
-  g.fillStyle = C.battery;
+  rr(g, bx + bw + 1.2, cy - 2, 1.6, 4, 0.8);
   g.fill();
-  rr(g, 356, 29.5, 2, 4, 1);
-  g.fill();
-  text(g, battery, 341.5, 35.5, 10.5, "#ffffff", 600, "center");
+  g.restore();
+  g.save();
+  rr(g, bx, by, bw, bh, 3.8);
+  g.clip();
+  g.fillStyle = fg;
+  g.fillRect(bx, by, bw * (Number(battery) / 100), bh);
+  g.restore();
+  g.font = `700 10px ${SYS_FONT}`;
+  g.fillStyle = cut;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(battery, bx + bw / 2, cy + 0.5);
 }
 
 function homeIndicator(g, color = "#111314") {
@@ -745,7 +770,15 @@ const smooth = (x) => {
 };
 const easeOut = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 
-export function createPhoneScreen() {
+/*
+ * mode "loop": Home, then the Chat sequence, then back (one phone).
+ * mode "chat": only the Chat sequence, easing back to the empty chat (front phone).
+ * mode "home": the Home screen, static (back phone).
+ */
+// scale: canvas pixels per point. 3 is the native panel; a DOM phone passes its own display
+// density so the browser never has to shrink a much larger bitmap (which blurs small text).
+export function createPhoneScreen({ mode = "loop", scale = 3 } = {}) {
+  const SCALE = scale;
   const canvas = document.createElement("canvas");
   canvas.width = SCREEN_PT_W * SCALE;
   canvas.height = SCREEN_PT_H * SCALE;
@@ -760,12 +793,16 @@ export function createPhoneScreen() {
     avatar = avatarImage;
     lastKey = "";
   };
+  const avatarReady = new Promise((resolve) => {
+    avatarImage.addEventListener("load", resolve, { once: true });
+    avatarImage.addEventListener("error", resolve, { once: true });
+  });
   avatarImage.src = `${import.meta.env.BASE_URL}numi/Numi_1.png`;
 
-  const ready = (document.fonts?.load
-    ? Promise.all([document.fonts.load(font(16, 400)), document.fonts.load(font(16, 600))]).catch(() => {})
-    : Promise.resolve()
-  ).then(() => {
+  const fontsReady = document.fonts?.load
+    ? Promise.all([document.fonts.load(font(16, 400)), document.fonts.load(font(16, 600)), document.fonts.load("600 17px Inter"), document.fonts.load("700 10px Inter"), document.fonts.ready]).catch(() => {})
+    : Promise.resolve();
+  const ready = Promise.all([fontsReady, avatarReady]).then(() => {
     layout = null;
     lastKey = "";
   });
@@ -856,6 +893,32 @@ export function createPhoneScreen() {
    * so the caller only re-uploads the texture when needed (static phases cost nothing).
    */
   function draw(seconds, { reducedMotion = false } = {}) {
+    if (mode === "home") {
+      const key = avatar ? "home+" : "home";
+      if (lastKey === key) return false;
+      g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawHome(g, avatar);
+      lastKey = key;
+      return true;
+    }
+    if (mode === "chat") {
+      const answered = T.idle + T.send + T.typing + reveal() + 1.2;
+      const Lc = answered + T.hold + 1.2;
+      const t = reducedMotion ? answered : ((seconds % Lc) + Lc) % Lc;
+      let key;
+      if (reducedMotion) key = avatar ? "answered+" : "answered";
+      else if (t < T.idle) key = avatar ? "idle+" : "idle";
+      else if (t >= answered && t < answered + T.hold) key = "hold";
+      else key = `c${Math.floor(t * 30)}`;
+      if (key === lastKey) return false;
+      lastKey = key;
+      g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+      drawChat(t, 1);
+      // Ease back to the empty chat before the loop starts again.
+      const back = smooth((t - (Lc - 1.2)) / 1.2);
+      if (back > 0) drawChat(0, back);
+      return true;
+    }
     if (reducedMotion) {
       const key = avatar ? "static+" : "static";
       if (lastKey === key) return false;
@@ -896,6 +959,12 @@ export function createPhoneScreen() {
     return true;
   }
 
-  return { canvas, draw, ready };
+  // Forget what was drawn, so the next draw() paints the screen again.
+  const invalidate = () => {
+    layout = null;
+    lastKey = "";
+  };
+
+  return { canvas, draw, ready, invalidate };
 }
 
