@@ -5,17 +5,30 @@ import DownloadCTA from "./DownloadCTA";
 import ArcticHero from "./ArcticHero";
 import ArcticWorld from "./ArcticWorld";
 import useScrollReveal from "./useScrollReveal";
+import { Line, Marquee, RevealLines } from "../motion/Motion";
 import MeetNEM from "../MeetNEM/MeetNEM";
 import HowItWorks from "../HowItWorks/HowItWorks";
 import Intelligence from "../Intelligence/Intelligence";
 import "./HomePage.css";
 import "./ArcticWorld.css";
 
-function SectionHeading({ eyebrow, title, children }) {
+// Words already used on the page, repeated as a decorative strip.
+const marqueeWords = [
+  "Chat with your health data",
+  "Personalized insights & trends",
+  "Emergency guidance",
+  "Connect your devices",
+  "Apple Health",
+  "Wearables",
+];
+
+function SectionHeading({ eyebrow, lines, children }) {
   return (
     <div className="section-heading">
       <span className="home-eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
+      <RevealLines>
+        {lines.map((line, i) => <Line key={i}>{line}</Line>)}
+      </RevealLines>
       {children && <p>{children}</p>}
     </div>
   );
@@ -34,6 +47,8 @@ export default function HomePage() {
       <ArcticWorld />
       <ArcticHero />
 
+      <Marquee items={marqueeWords} className="home-marquee" />
+
       <MeetNEM />
 
       <HowItWorks />
@@ -42,7 +57,7 @@ export default function HomePage() {
 
       <section className="home-section trust-section" id="trust">
         <div className="home-container trust-grid">
-          <SectionHeading eyebrow="04 / PRIVACY & TRUST" title={<>Your health is personal.<br /><em>That matters.</em></>}>
+          <SectionHeading eyebrow="04 / PRIVACY & TRUST" lines={["Your health is personal.", <em>That matters.</em>]}>
             Health information deserves thoughtful care. We're preparing clear details about how NEM AI approaches data and responsible AI.
           </SectionHeading>
           <div className="trust-details">
@@ -56,7 +71,7 @@ export default function HomePage() {
 
       <section className="home-section emergency-section" id="emergency">
         <div className="home-container emergency-panel">
-          <div><span className="home-eyebrow">05 / WHEN TIMING MATTERS</span><h2>Because timing<br /><em>saves lives.</em></h2></div>
+          <div><span className="home-eyebrow">05 / WHEN TIMING MATTERS</span><RevealLines><Line>Because timing</Line><Line><em>saves lives.</em></Line></RevealLines></div>
           <div className="emergency-copy">
             <p>Emergency medicine is an important part of NEM AI's expertise. Our broader mission is to help people find clarity in everyday health and in moments when decisions matter.</p>
             <span className="review-label">Emergency guidance details and availability pending confirmation</span>
@@ -69,7 +84,7 @@ export default function HomePage() {
         <div className="home-container about-grid">
           <div className="about-mark"><img src={logomark} alt="" /><span>HEALTH, WITH A HUMAN PERSPECTIVE.</span></div>
           <div>
-            <SectionHeading eyebrow="06 / ABOUT NEM AI" title={<>A healthier future<br /><em>feels personal.</em></>}>
+            <SectionHeading eyebrow="06 / ABOUT NEM AI" lines={["A healthier future", <em>feels personal.</em>]}>
               We're building NEM AI to help people better understand their health and make more informed decisions, wherever they are in their health journey.
             </SectionHeading>
             <p className="about-placeholder">Company background and long-term vision to be added.</p>
@@ -80,7 +95,7 @@ export default function HomePage() {
       <section className="home-section final-section" id="download">
         <div className="home-container final-panel">
           <span className="home-eyebrow">YOUR HEALTH JOURNEY, WITH NEM AI</span>
-          <h2>A little more understanding<br /><em>starts here.</em></h2>
+          <RevealLines><Line>A little more understanding</Line><Line><em>starts here.</em></Line></RevealLines>
           <p>Meet your Personal Health AI.</p>
           <DownloadCTA placement="final" />
           <span className="final-star" aria-hidden="true">✳</span>

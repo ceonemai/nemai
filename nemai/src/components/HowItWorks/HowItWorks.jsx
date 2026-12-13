@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Line, RevealLines } from "../motion/Motion";
 import "./HowItWorks.css";
 
 // Set `screenshot` (imported image URL) per step once approved app images are ready.
@@ -122,14 +123,15 @@ function HowItWorks() {
             <div className="how-inner">
                 <motion.div
                     className="how-header"
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7 }}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
                     viewport={{ once: true, amount: 0.4 }}
                 >
-                    <h2>
-                        From your data to <span className="brand">your clarity</span>
-                    </h2>
+                    <RevealLines>
+                        <Line>From your data to</Line>
+                        <Line><span className="brand">your clarity</span></Line>
+                    </RevealLines>
                     <p>
                         Three simple steps turn scattered health numbers into answers that
                         feel personal.

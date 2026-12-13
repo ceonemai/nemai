@@ -6,14 +6,14 @@ import { useEffect } from "react";
  * Without JavaScript (or with reduced motion) everything stays visible.
  */
 const GROUPS = [
-  ".trust-grid > .section-heading > *",
+  ".trust-grid > .section-heading > :not(h2)",
   ".trust-details > *",
-  ".emergency-panel > div:first-child > *",
+  ".emergency-panel > div:first-child > :not(h2)",
   ".emergency-copy > *",
   ".about-mark",
-  ".about-grid > div:last-child .section-heading > *",
+  ".about-grid > div:last-child .section-heading > :not(h2)",
   ".about-placeholder",
-  ".final-panel > :not(.final-star)",
+  ".final-panel > :not(.final-star):not(h2)",
 ];
 
 export default function useScrollReveal() {

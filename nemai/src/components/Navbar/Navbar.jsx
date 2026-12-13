@@ -4,6 +4,7 @@ import discordIcon from "../../assets/images/icons/discord.svg";
 import xIcon from "../../assets/images/icons/x.png";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { TextRoll } from "../motion/Motion";
 
 function Navbar() {
 
@@ -36,9 +37,29 @@ function Navbar() {
 
   }, []);
 
+  /* Full-height mobile sheet: lock page scroll behind it and close on Escape */
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 768) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [isMobileMenuOpen]);
+
   return (
 
-    <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
+    <nav className={`navbar ${scrolled ? "scrolled" : ""} ${isMobileMenuOpen ? "menu-open" : ""}`}>
 
       {/* LOGO */}
 
@@ -68,7 +89,8 @@ function Navbar() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
-            About
+            <TextRoll>About</TextRoll>
+            <span className="nav-index" aria-hidden="true">01</span>
           </a>
         </li>
 
@@ -80,7 +102,8 @@ function Navbar() {
               navigate("/blog");
             }}
           >
-            Blog
+            <TextRoll>Blog</TextRoll>
+            <span className="nav-index" aria-hidden="true">02</span>
           </a>
         </li>
 
@@ -90,7 +113,8 @@ function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Docs
+            <TextRoll>Docs</TextRoll>
+            <span className="nav-index" aria-hidden="true">03</span>
           </a>
         </li>
 
@@ -147,9 +171,11 @@ function Navbar() {
             window.scrollTo({ top: 0, behavior: "smooth" });
             closeMobileMenu();
           }}
-          className="mobile-about"
+          className="mobile-about mobile-link"
+          style={{ "--mi": 0 }}
         >
-          About
+          <span className="mobile-link-mask"><span className="mobile-link-text">About</span></span>
+          <span className="nav-index" aria-hidden="true">01</span>
         </a>
 
         <a
@@ -159,19 +185,23 @@ function Navbar() {
             navigate("/blog");
             closeMobileMenu();
           }}
-          className="mobile-blog"
+          className="mobile-blog mobile-link"
+          style={{ "--mi": 1 }}
         >
-          Blog
+          <span className="mobile-link-mask"><span className="mobile-link-text">Blog</span></span>
+          <span className="nav-index" aria-hidden="true">02</span>
         </a>
 
         <a
           href="https://nem-ai.gitbook.io/doc#"
           target="_blank"
           rel="noopener noreferrer"
-          className="mobile-docs"
+          className="mobile-docs mobile-link"
+          style={{ "--mi": 2 }}
           onClick={closeMobileMenu}
         >
-          Docs
+          <span className="mobile-link-mask"><span className="mobile-link-text">Docs</span></span>
+          <span className="nav-index" aria-hidden="true">03</span>
         </a>
 
         <div className="mobile-menu-divider" aria-hidden="true"></div>
@@ -186,7 +216,7 @@ function Navbar() {
             window.open(redirectUrl, "_blank");
           }}
         >
-          Go to App
+          <TextRoll>Go to App</TextRoll>
         </button>
 
       </div>

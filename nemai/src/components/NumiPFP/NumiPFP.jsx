@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'react';
+import { Line, RevealLines } from '../motion/Motion';
 import './NumiPFP.css';
 
 const TEMPLATES = ['/numi/Numi_1.png', '/numi/Numi_2.png', '/numi/Numi_3.png'];
@@ -221,7 +222,7 @@ export default function NumiPFP() {
   return (
     <div className="numi-pfp-page">
       <div className="customizer-card">
-        <h1>NEM AI Numi PFP</h1>
+        <RevealLines as="h1" instant delay={120}><Line>NEM AI Numi PFP</Line></RevealLines>
         <p className="subtitle">Show your support by adding Numi to your profile picture!</p>
 
         {/* Upload */}

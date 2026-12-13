@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import DownloadCTA from "./DownloadCTA";
 import MetricCard from "./MetricCard";
 import PhoneCarousel from "./PhoneCarousel";
+import { Line, RevealLines } from "../motion/Motion";
 import "./ArcticHero.css";
 
 const ArcticHeroScene = lazy(() => import("./ArcticHeroScene"));
@@ -135,7 +136,10 @@ export default function ArcticHero() {
           )}
 
           <div className="ah-copy">
-            <h1>Your Personal Health AI<br /><em>Your health, understood.</em></h1>
+            <RevealLines as="h1" className="ah-title" instant delay={180}>
+              <Line>Your Personal Health AI</Line>
+              <Line><em>Your health, understood.</em></Line>
+            </RevealLines>
             <p>Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.</p>
             <div className="ah-actions">
               <div className="ah-cta">

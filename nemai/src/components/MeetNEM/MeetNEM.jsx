@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Line, RevealLines } from "../motion/Motion";
 import "./MeetNEM.css";
 import logo from "../../assets/images/LogogramFullColor.png";
 
@@ -129,14 +130,14 @@ function MeetNEM() {
             <div className="meet-inner">
                 <motion.div
                     className="meet-header"
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7 }}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    transition={{ duration: 0.5 }}
                     viewport={{ once: true, amount: 0.4 }}
                 >
-                    <h2>
-                        Meet <span className="brand">NEM&nbsp;AI</span>
-                    </h2>
+                    <RevealLines>
+                        <Line>Meet <span className="brand">NEM&nbsp;AI</span></Line>
+                    </RevealLines>
                     <p>
                         An AI health companion that turns your Apple Health and wearable
                         data into clear answers and personal guidance.

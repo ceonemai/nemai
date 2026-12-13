@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import { fetchBlogPostById } from "../../services/blogApi";
+import { Line, RevealLines } from "../motion/Motion";
 import {
   estimateReadMinutes,
   formatBlogDateShort,
@@ -134,7 +135,7 @@ export default function BlogDetailPage() {
                 <span>{readTimeLabel}</span>
               </div>
 
-              <h1>{post?.title || "Untitled post"}</h1>
+              <RevealLines as="h1" instant delay={80}><Line>{post?.title || "Untitled post"}</Line></RevealLines>
             </header>
 
             {coverImage ? (
