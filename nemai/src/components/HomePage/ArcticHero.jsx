@@ -91,6 +91,33 @@ export default function ArcticHero() {
     };
   }, [reducedMotion]);
 
+  // Pointer parallax for the floating metric cards: a few pixels, eased, desktop pointers only.
+  useEffect(() => {
+    if (reducedMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
+    const section = sectionRef.current;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    let frame = 0;
+    const tick = () => {
+      current.x += (target.x - current.x) * 0.06;
+      current.y += (target.y - current.y) * 0.06;
+      section.style.setProperty("--mx", current.x.toFixed(4));
+      section.style.setProperty("--my", current.y.toFixed(4));
+      const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
+      frame = settled ? 0 : window.requestAnimationFrame(tick);
+    };
+    const handleMove = (event) => {
+      target.x = (event.clientX / window.innerWidth) * 2 - 1;
+      target.y = (event.clientY / window.innerHeight) * 2 - 1;
+      if (!frame) frame = window.requestAnimationFrame(tick);
+    };
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", handleMove);
+    };
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return undefined;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0 });

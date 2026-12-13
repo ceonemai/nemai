@@ -88,8 +88,9 @@ function Numi({ src = numiWave, height = 1.8, flip = false, bob = true }) {
   useFrame(({ clock }) => {
     if (!ref.current || reduced || !bob) return;
     const t = clock.elapsedTime;
-    ref.current.rotation.z = Math.sin(t * 1.7) * 0.035;
-    ref.current.position.y = height / 2 + Math.abs(Math.sin(t * 1.7)) * 0.05;
+    // Slow breathing idle instead of a bouncy wave.
+    ref.current.rotation.z = 0;
+    ref.current.position.y = height / 2 + Math.sin(t * 0.8) * height * 0.004;
   });
   return (
     <group>
@@ -236,7 +237,7 @@ function WalkingNumi({ t }) {
     const span = Math.min(size.width, 1320) / 100; // section width in piece units
     const p = clamp01((t.current - 0.25) / 0.6);
     ref.current.position.x = THREE.MathUtils.lerp(span * 0.38, -span * 0.38, p);
-    ref.current.position.y = reduced ? 0 : Math.abs(Math.sin(clock.elapsedTime * 4)) * 0.06;
+    ref.current.position.y = reduced ? 0 : Math.abs(Math.sin(clock.elapsedTime * 2.4)) * 0.022;
   });
   return (
     <group ref={ref}>
@@ -258,7 +259,7 @@ function AIOrb({ t }) {
       wire.current.rotation.y = p * Math.PI * 2 + time * 0.2;
       wire.current.rotation.x = time * 0.1;
     }
-    if (core.current) core.current.scale.setScalar(1 + Math.sin(time * 2.2) * 0.06);
+    if (core.current) core.current.scale.setScalar(1 + Math.sin(time * 1.1) * 0.025);
     if (halo.current) halo.current.rotation.z = time * 0.3 + p * 2;
   });
   return (
@@ -334,7 +335,7 @@ function HeartBeacon({ t }) {
     const time = reduced ? 0.4 : clock.elapsedTime;
     const e = ease(t.current * 2.4);
     if (heart.current) {
-      const beat = 1 + Math.max(0, Math.sin(time * 4.4)) ** 10 * 0.14;
+      const beat = 1 + Math.sin(time * 1.25) * 0.02; // calm resting pulse
       heart.current.scale.setScalar(e * beat * 1.1);
       heart.current.rotation.y = Math.sin(time * 0.7) * 0.4;
     }
@@ -544,7 +545,7 @@ function World({ scroll }) {
       </Environment>
       <AuroraSky scroll={scroll} />
       <ShardField />
-      <Sparkles count={60} scale={[14, 9, 5]} size={3} speed={0.3} color="#ffffff" opacity={0.85} />
+      <Sparkles count={30} scale={[14, 9, 5]} size={1.8} speed={0.08} color="#ffffff" opacity={0.5} />
       {PIECES.map((piece) => (
         <Anchored key={piece.id} target={piece.target} anchor={piece.anchor} mobile={piece.mobile} depth={piece.depth}>
           {(t) => piece.render(t)}

@@ -177,8 +177,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .phone-frame { animation: home-float 5s ease-in-out 1.2s infinite; }
-  .hero-float-card { animation: home-card-float 7s ease-in-out 1.5s infinite; }
+  .phone-frame { animation: home-float 9s ease-in-out 1.2s infinite; }
+  .hero-float-card { animation: home-card-float 9s ease-in-out 1.5s infinite; }
   @media (max-width: 650px) { .hero-float-card { animation-name: home-card-float-sm; } }
   .capability-card, .download-badge { transition: transform 250ms ease, box-shadow 250ms ease; }
   @media (hover: hover) {
@@ -192,19 +192,20 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Gentle drift only: a few pixels over several seconds, no rotation. */
 @keyframes home-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
+  50% { transform: translateY(-6px); }
 }
 
 @keyframes home-card-float {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-12px) rotate(1deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 @keyframes home-card-float-sm {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

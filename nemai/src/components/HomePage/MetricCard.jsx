@@ -9,22 +9,23 @@ export default function MetricCard({ className, label, value, unit = "", decimal
     let timer;
     let isVisible = false;
     let observer;
+    let done = false;
     const stop = () => {
+      if (done) return;
       window.clearTimeout(timer);
       timer = undefined;
       setProgress(null);
     };
     const start = () => {
-      if (timer !== undefined || !isVisible || document.hidden || motionPreference.matches) return;
+      if (done || timer !== undefined || !isVisible || document.hidden || motionPreference.matches) return;
       const startedAt = performance.now();
+      // Count up once with a slow ease-out, then hold the value (no looping jitter).
       const tick = () => {
         const elapsed = performance.now() - startedAt;
-        const initial = Math.min(elapsed / 2200, 1);
-        const oscillation = (elapsed - 2200) / 4000 * Math.PI * 2;
-        setProgress(elapsed < 2200
-          ? 1 - (1 - initial) ** 3
-          : 0.95 + 0.05 * Math.cos(oscillation));
-        timer = window.setTimeout(tick, 80);
+        const t = Math.min(elapsed / 2400, 1);
+        setProgress(1 - (1 - t) ** 4);
+        if (t < 1) timer = window.setTimeout(tick, 50);
+        else done = true;
       };
       tick();
     };

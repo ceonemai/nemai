@@ -99,7 +99,8 @@
 .ah-cta .download-badge:disabled { opacity: 1; }
 .ah-cta .download-note { max-width: 130px; color: #3f6266; font-size: 12px; line-height: 1.35; text-align: left; }
 
-/* Floating metric cards fly in around the phone as it rises */
+/* Floating metric cards settle in around the phone as it rises: short travel, slight tilt,
+   blur-to-sharp, then a few pixels of pointer parallax (--mx / --my from ArcticHero.jsx). */
 .ah-cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .ah-card {
   --q: clamp(0, calc((var(--p) - 0.32 - var(--i) * 0.07) * 4), 1);
@@ -108,16 +109,18 @@
   left: 50%;
   top: 50%;
   opacity: var(--q);
+  filter: blur(calc((1 - var(--q)) * 8px));
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--dx) * (1 + (1 - var(--q)) * 0.7)), calc(var(--dy) + (1 - var(--q)) * 60px))
+    translate(calc(var(--dx) * (1 + (1 - var(--q)) * 0.22)), calc(var(--dy) + (1 - var(--q)) * 28px))
+    translate(calc(var(--mx, 0) * var(--depth) * -1px), calc(var(--my, 0) * var(--depth) * -1px))
     rotate(calc((1 - var(--q)) * var(--tilt)))
-    scale(calc(0.82 + var(--q) * 0.18));
+    scale(calc(0.94 + var(--q) * 0.06));
 }
-.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -17svh; --tilt: -10deg; }
-.ah-card-distance { --dx: calc(var(--off) + 10px); --dy: -24svh; --tilt: 10deg; }
-.ah-card-exercise { --dx: calc(var(--off) * -1 - 30px); --dy: 15svh; --tilt: 8deg; }
-.ah-card-activity { --dx: calc(var(--off) + 70px); --dy: 0svh; --tilt: -8deg; }
+.ah-card-steps { --dx: calc(var(--off) * -1); --dy: -17svh; --tilt: -3deg; --depth: 10; }
+.ah-card-distance { --dx: calc(var(--off) + 10px); --dy: -24svh; --tilt: 3deg; --depth: 14; }
+.ah-card-exercise { --dx: calc(var(--off) * -1 - 30px); --dy: 15svh; --tilt: 2deg; --depth: 8; }
+.ah-card-activity { --dx: calc(var(--off) + 70px); --dy: 0svh; --tilt: -2deg; --depth: 12; }
 .ah-card .hero-float-card { width: clamp(170px, 15vw, 215px); box-shadow: 0 24px 50px rgba(24, 80, 96, 0.22); }
 
 .ah-cards-grid { display: none; }
@@ -174,9 +177,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .ah-copy > p { animation: ah-fade 900ms ease 720ms both; }
   .ah-copy .ah-actions { animation: home-enter 900ms var(--ease-out-expo) 880ms both; }
-  .ah-stage { animation: ah-stage-in 1.6s var(--ease-out-expo) 1000ms both; }
+  .ah-stage { animation: ah-stage-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) 950ms both; }
   .ah-sky { animation: ah-fade 1.2s ease both; }
 }
 @keyframes ah-fade { from { opacity: 0; } to { opacity: 1; } }
 /* No scale here: the WebGL canvas measures its box with transforms applied. */
-@keyframes ah-stage-in { from { opacity: 0; transform: translateY(80px); } to { opacity: 1; transform: none; } }
+@keyframes ah-stage-in {
+  from { opacity: 0; filter: blur(14px); transform: translateY(40px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
