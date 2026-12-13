@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "nemai": {
+      "source": { "source": "github", "repo": "ceonemai/nemai-team" }
+    }
+  },
+  "enabledPlugins": {
+    "nemai-team@nemai": true
+  }
+}
