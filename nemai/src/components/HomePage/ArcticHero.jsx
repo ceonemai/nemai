@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import logomark from "../../assets/images/LogogramFullColor.png";
 import DownloadCTA from "./DownloadCTA";
 import MetricCard from "./MetricCard";
 import PhoneCarousel from "./PhoneCarousel";
@@ -153,6 +154,7 @@ export default function ArcticHero() {
           )}
 
           <div className="ah-copy">
+            <img className="ah-logo" src={logomark} alt="" aria-hidden="true" width="72" height="72" decoding="async" />
             <RevealLines as="h1" className="ah-title" instant delay={180}>
               <Line>Your Personal Health AI</Line>
               <Line><em>Your health, understood.</em></Line>

@@ -4,6 +4,10 @@ import { Environment, Lightformer, RoundedBox, Sparkles } from "@react-three/dre
 import * as THREE from "three";
 import numiWave from "../../assets/images/numi-wave.webp";
 import numiWalk from "../../assets/images/numi-walk.webp";
+import { Capsule, Droplet, EcgRibbon, Helix, NeuralCluster } from "./healthObjects";
+
+// Health-AI objects that replace the generic ice shards in the background layer.
+const HEALTH_OBJECTS = [Capsule, Droplet, NeuralCluster, Helix, EcgRibbon];
 
 /*
  * One fixed WebGL canvas behind every section after the hero.
@@ -365,7 +369,7 @@ function HeartBeacon({ t }) {
   );
 }
 
-/* About: ice shards orbit the brand panel. Radius is given in piece units. */
+/* About: small health objects (capsule, drop, AI nodes, DNA, heartbeat) orbit the brand panel. Radius is given in piece units. */
 function ShardOrbit({ t, radiusX = 3.4, radiusY = 2.2, count = 7 }) {
   const shards = useRef([]);
   const { reduced } = useContext(MotionContext);
@@ -377,19 +381,21 @@ function ShardOrbit({ t, radiusX = 3.4, radiusY = 2.2, count = 7 }) {
       if (!s) return;
       const a = (i / count) * Math.PI * 2 + time * 0.18 + p * 1.5;
       s.position.set(Math.cos(a) * radiusX * (0.8 + e * 0.2), Math.sin(a) * radiusY * (0.8 + e * 0.2), Math.sin(a) * 0.6);
-      s.rotation.y = time * 0.8 + i;
-      s.rotation.x = time * 0.5 + i * 0.7;
-      s.scale.setScalar(e * (0.6 + (i % 3) * 0.25));
+      s.rotation.y = time * 0.4 + i;
+      s.rotation.x = Math.sin(time * 0.3 + i) * 0.4;
+      s.scale.setScalar(e * 0.38 * (0.75 + (i % 3) * 0.2));
     });
   });
   return (
     <group>
-      {Array.from({ length: count }, (_, i) => (
-        <mesh key={i} ref={(el) => { shards.current[i] = el; }} scale={[0.7, 1, 0.7]}>
-          <octahedronGeometry args={[0.32, 0]} />
-          <IceMaterial />
-        </mesh>
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const Item = HEALTH_OBJECTS[i % HEALTH_OBJECTS.length];
+        return (
+          <group key={i} ref={(el) => { shards.current[i] = el; }}>
+            <Item />
+          </group>
+        );
+      })}
     </group>
   );
 }
@@ -459,7 +465,7 @@ function AuroraSky({ scroll }) {
   );
 }
 
-/* Ice shards spread down a tall column that scrolls past with parallax, wrapping around. */
+/* Health objects spread down a tall column that scrolls past with parallax, wrapping around. */
 function ShardField() {
   const group = useRef();
   const shards = useRef([]);
@@ -467,13 +473,13 @@ function ShardField() {
   const { reduced } = useContext(MotionContext);
   const items = useMemo(() => {
     const list = [];
-    for (let i = 0; i < 16; i += 1) {
+    for (let i = 0; i < 12; i += 1) {
       const side = i % 2 ? 1 : -1;
       const r = (Math.sin(i * 12.9898) * 43758.5453) % 1;
       const rnd = Math.abs(r);
       list.push({
-        x: side * (0.62 + rnd * 0.4), // fraction of half-width, mostly at the sides
-        y: i / 16,
+        x: side * (0.84 + rnd * 0.16), // fraction of half-width: kept to the outer margins, clear of the text
+        y: i / 12,
         z: -1.5 - rnd * 4,
         s: 0.18 + rnd * 0.3,
         spin: 0.3 + rnd * 0.6,
@@ -497,22 +503,24 @@ function ShardField() {
       mesh.position.set(Math.sign(it.x) * (narrow ? 0.92 + Math.abs(it.x) * 0.12 : Math.abs(it.x)) * (view.width / 2), y, it.z);
       // Shards also tumble a little with the scroll, so the depth layer reacts to the page.
       const tumble = reduced ? 0 : window.scrollY * 0.0012 * it.spin;
-      mesh.rotation.y = time * it.spin + i + tumble;
-      mesh.rotation.x = time * it.spin * 0.6 + tumble * 0.5;
-      const k = narrow ? 0.6 : 1;
-      mesh.scale.set(it.s * 0.65 * k, it.s * k, it.s * 0.65 * k);
+      mesh.rotation.y = time * it.spin * 0.5 + i + tumble;
+      mesh.rotation.x = Math.sin(time * 0.2 + i) * 0.35 + tumble * 0.3;
+      const k = narrow ? 0.55 : 1;
+      mesh.scale.setScalar(it.s * 1.4 * k);
     });
     if (group.current) group.current.visible = true;
   });
 
   return (
     <group ref={group}>
-      {items.map((it, i) => (
-        <mesh key={i} ref={(el) => { shards.current[i] = el; }}>
-          <octahedronGeometry args={[1, 0]} />
-          <IceMaterial opacity={0.55} glowIntensity={0.4} />
-        </mesh>
-      ))}
+      {items.map((it, i) => {
+        const Item = HEALTH_OBJECTS[i % HEALTH_OBJECTS.length];
+        return (
+          <group key={i} ref={(el) => { shards.current[i] = el; }}>
+            <Item />
+          </group>
+        );
+      })}
     </group>
   );
 }

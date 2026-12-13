@@ -5,6 +5,7 @@ import * as THREE from "three";
 import numiWave from "../../assets/images/numi-wave.webp";
 
 import { createPhoneScreen, SCREEN_PT_W, SCREEN_PT_H } from "./phoneScreen";
+import { Capsule, Helix, NeuralCluster } from "./healthObjects";
 
 /*
  * Phone proportions follow a modern flagship handset (~19.5:9 display, thin even bezels,
@@ -351,23 +352,23 @@ function Numi({ height, reducedMotion }) {
   );
 }
 
-/* ---------- Ice and health accents (slow drift only) ---------- */
+/* ---------- Health accents (slow drift only) ---------- */
 
-function IceShard({ position, scale = 1, reducedMotion }) {
+/* Holds a health object (DNA helix, capsule, AI nodes) and lets it float and turn slowly. */
+function Floater({ position, scale = 1, spin = 0.12, tilt = [0, 0, 0], reducedMotion, children }) {
   const ref = useRef();
-  const seed = useMemo(() => position[0] * 3.1 + position[1] * 1.7, [position]);
+  const seed = position[0] * 3.1 + position[1] * 1.7;
   useFrame(({ clock }) => {
     if (!ref.current || reducedMotion) return;
     const t = clock.elapsedTime + seed;
-    ref.current.rotation.y = 0.4 + Math.sin(t * 0.12) * 0.35;
-    ref.current.rotation.x = Math.sin(t * 0.1) * 0.12;
+    ref.current.rotation.y = tilt[1] + t * spin;
+    ref.current.rotation.x = tilt[0] + Math.sin(t * 0.1) * 0.12;
     ref.current.position.y = position[1] + Math.sin(t * 0.7) * 0.04;
   });
   return (
-    <mesh ref={ref} position={position} scale={[scale * 0.62, scale, scale * 0.62]}>
-      <octahedronGeometry args={[0.34, 0]} />
-      <meshPhysicalMaterial color="#f2fdff" emissive="#9fe9f5" emissiveIntensity={0.18} roughness={0.08} metalness={0.05} transparent opacity={0.75} clearcoat={1} flatShading />
-    </mesh>
+    <group ref={ref} position={position} rotation={tilt} scale={scale}>
+      {children}
+    </group>
   );
 }
 
@@ -513,8 +514,20 @@ function Stage({ reducedMotion, progress, pointer }) {
       </group>
       <group ref={accents}>
         <Heart position={[-spread * 0.92, narrow ? 0.2 : 0.9, 0.4]} scale={narrow ? 0.28 : 0.38} reducedMotion={reducedMotion} />
-        <IceShard position={[spread * 0.9, 1.35, -0.4]} scale={narrow ? 0.6 : 0.85} reducedMotion={reducedMotion} />
-        <IceShard position={[-spread * 1.05, -0.9, 0.2]} scale={narrow ? 0.5 : 0.7} reducedMotion={reducedMotion} />
+        {/* The DNA helix needs the side margins of wider screens; on phones it would sit on the copy. */}
+        {!narrow && (
+          <Floater position={[spread * 1.16, 0.55, -0.4]} scale={0.5} spin={0.16} tilt={[0.15, 0, 0.35]} reducedMotion={reducedMotion}>
+            <Helix />
+          </Floater>
+        )}
+        <Floater position={[-spread * 1.05, -0.95, 0.2]} scale={narrow ? 0.34 : 0.48} spin={0.1} tilt={[0.3, 0, 0]} reducedMotion={reducedMotion}>
+          <Capsule />
+        </Floater>
+        {!narrow && (
+          <Floater position={[spread * 1.12, -1.05, -0.6]} scale={0.5} spin={0.08} reducedMotion={reducedMotion}>
+            <NeuralCluster />
+          </Floater>
+        )}
       </group>
     </>
   );
@@ -536,7 +549,7 @@ function Scene(props) {
       </Environment>
       <SoftAurora reducedMotion={reducedMotion} progress={progress} />
       <Stage {...props} />
-      {!reducedMotion && <Sparkles count={26} scale={[10, 7, 4]} size={1.8} speed={0.08} color="#ffffff" opacity={0.5} />}
+      {!reducedMotion && <Sparkles count={14} scale={[10, 7, 4]} size={1.6} speed={0.06} color="#ffffff" opacity={0.4} />}
     </>
   );
 }
