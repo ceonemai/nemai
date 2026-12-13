@@ -113,7 +113,9 @@ export default function HeroDevices({ progress, placeRef, reducedMotion, active 
       const x = reducedMotion ? 0 : ease(clamp01(state.exit));
       // Before scrolling the phones rise just below the call to action; scrolling lifts them
       // until the top of the chat phone sits under the navigation, then they leave upwards.
-      const top = lerp(h * (narrow ? 0.7 : 0.6), h * (narrow ? 0.2 : 0.15), e) - x * h * 0.3;
+      // On phones the chat phone starts ~32px under the App Store button, wherever it is.
+      const start = narrow && layout.current.cta ? Math.min(h * 0.7, layout.current.cta + 32) : h * (narrow ? 0.7 : 0.6);
+      const top = lerp(start, h * (narrow ? 0.2 : 0.15), e) - x * h * 0.3;
       const exitX = narrow ? 0 : Math.min(w * 0.12, 200) * x;
       const turn = (1 - e) * 4.5 - x * 17;
       if (frontRig.current) {
@@ -134,6 +136,13 @@ export default function HeroDevices({ progress, placeRef, reducedMotion, active 
         numiRig.current.style.transform = `translate3d(${(cx - nh * 0.45).toFixed(1)}px, ${(top + ph * 0.7 - nh).toFixed(1)}px, 0)`;
       }
     };
+    // Bottom of the call to action inside the pinned scene (offsets ignore the scroll transforms).
+    const measureCta = () => {
+      const copy = document.querySelector(".ah-copy");
+      const actions = copy?.querySelector(".ah-actions");
+      layout.current.cta = actions ? copy.offsetTop + actions.offsetTop + actions.offsetHeight : 0;
+    };
+    measureCta();
     placeRef.current = place;
     place();
     const onResize = () => {
@@ -147,6 +156,7 @@ export default function HeroDevices({ progress, placeRef, reducedMotion, active 
       } else {
         layout.current = { ...next, ph: prev.ph, pw: prev.pw };
       }
+      measureCta();
       place();
     };
     window.addEventListener("resize", onResize);
