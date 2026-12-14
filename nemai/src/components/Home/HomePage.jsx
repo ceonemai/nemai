@@ -6,8 +6,12 @@ import usePageMeta from "./usePageMeta";
 import Phone, { Placeholder } from "./Phone";
 import DownloadCTA from "./DownloadCTA";
 import LanguageSwitch from "./LanguageSwitch";
+import Tx from "./Tx";
+import { LangContext } from "./langContext";
 import numiSit from "../../assets/images/numi-sit.webp";
-import numiWave from "../../assets/images/numi-wave.webp";
+import numiHello from "../../assets/images/numi-hello.webp";
+import "@fontsource/prompt/thai-400.css";
+import "@fontsource/prompt/thai-600.css";
 import logomark from "../../assets/images/LogogramFullColor.png";
 import "./Home.css";
 
@@ -25,8 +29,8 @@ function Waves({ className }) {
 function SectionHead({ label, title, id, children, className = "" }) {
   return (
     <header className={`sec-head ${className}`}>
-      {label && <p className="sec-label">{label}</p>}
-      <h2 id={id}>{title}</h2>
+      {label && <p className="sec-label"><Tx>{label}</Tx></p>}
+      <h2 id={id}><Tx>{title}</Tx></h2>
       {children}
     </header>
   );
@@ -37,8 +41,8 @@ function Highlights({ items, className = "" }) {
     <ul className={`highlights ${className}`}>
       {items.map((item) => (
         <li key={item.title}>
-          <h3>{item.title}</h3>
-          <p>{item.body}</p>
+          <h3><Tx>{item.title}</Tx></h3>
+          <p><Tx>{item.body}</Tx></p>
         </li>
       ))}
     </ul>
@@ -53,18 +57,21 @@ function Hero({ c }) {
         <Waves className="hero-waves" />
         <LanguageSwitch current={c.lang} label={c.ui.languageLabel} className="hero-lang" />
         <div className="hero-copy">
-          <h1 id="hero-title">{t.headline}</h1>
-          <p className="hero-tagline">{t.tagline}</p>
-          <p className="hero-desc">{t.description}</p>
+          <h1 id="hero-title"><Tx>{t.headline}</Tx></h1>
+          <p className="hero-tagline"><Tx>{t.tagline}</Tx></p>
+          <p className="hero-desc"><Tx>{t.description}</Tx></p>
           <DownloadCTA
             t={c.download}
             position="hero"
-            secondary={<a className="btn-ghost" href="#how">{t.secondary}</a>}
+            secondary={<a className="btn-ghost" href="#how"><Tx>{t.secondary}</Tx></a>}
           />
         </div>
         <div className="hero-visual">
           <Phone screen="home" alt={t.screenAlt} eager className="hero-phone" />
-          <img className="hero-numi" src={numiSit} alt="" aria-hidden="true" width="520" height="587" />
+          <div className="hero-numi" aria-hidden="true">
+            <span className="numi-bubble">{t.numiHello}</span>
+            <img src={numiHello} alt="" width="520" height="669" draggable="false" />
+          </div>
         </div>
       </div>
     </section>
@@ -79,9 +86,9 @@ function Meet({ c }) {
         <div className="meet-head">
           <SectionHead title={t.headline} id="meet-title" />
           <div className="meet-intro">
-            <p className="lead">{t.intro}</p>
+            <p className="lead"><Tx>{t.intro}</Tx></p>
             <ul className="pillars" aria-label={t.headline}>
-              {t.pillars.map((p) => <li key={p}>{p}</li>)}
+              {t.pillars.map((p) => <li key={p}><Tx>{p}</Tx></li>)}
             </ul>
           </div>
         </div>
@@ -89,8 +96,8 @@ function Meet({ c }) {
           {t.cards.map((card) => (
             <li className="meet-card" key={card.title}>
               <div className="meet-card-text">
-                <h3>{card.title}</h3>
-                <p>{card.body}</p>
+                <h3><Tx>{card.title}</Tx></h3>
+                <p><Tx>{card.body}</Tx></p>
               </div>
               <div className="meet-card-visual">
                 <Phone screen={card.screen} alt={card.alt} needed={card.needed} neededLabel={c.ui.screenshotNeeded} />
@@ -115,8 +122,8 @@ function How({ c }) {
               <Phone screen={step.screen} alt={step.alt} needed={step.needed} neededLabel={c.ui.screenshotNeeded} />
               <div className="how-text">
                 <span className="how-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+                <h3><Tx>{step.title}</Tx></h3>
+                <p><Tx>{step.body}</Tx></p>
               </div>
             </li>
           ))}
@@ -133,10 +140,10 @@ function Intelligence({ c }) {
       <div className="wrap intel-grid">
         <div className="intel-copy">
           <SectionHead label={t.label} title={t.headline} id="intel-title">
-            <p className="lead">{t.description}</p>
+            <p className="lead"><Tx>{t.description}</Tx></p>
           </SectionHead>
           <Highlights items={t.highlights} className="is-two" />
-          <p className="supporting">{t.supporting}</p>
+          <p className="supporting"><Tx>{t.supporting}</Tx></p>
         </div>
         <div className="intel-visual">
           <Phone screen="home" alt={t.dashboardAlt} className="intel-phone-a" />
@@ -162,10 +169,10 @@ function Privacy({ c }) {
         </div>
         <div className="privacy-copy">
           <SectionHead label={t.label} title={t.headline} id="privacy-title">
-            <p className="lead">{t.description}</p>
+            <p className="lead"><Tx>{t.description}</Tx></p>
           </SectionHead>
           <Highlights items={t.highlights} className="is-two" />
-          <p className="supporting">{t.supporting}</p>
+          <p className="supporting"><Tx>{t.supporting}</Tx></p>
           <Link className="btn-solid" to="/privacy-policies" onClick={() => track("privacy_policy_click", { position: "privacy_section" })}>
             {t.button}
           </Link>
@@ -183,32 +190,32 @@ function Emergency({ c }) {
         <div className="emergency-grid">
           <div className="emergency-copy">
             <SectionHead label={t.label} title={t.headline} id="emergency-title">
-              <p className="lead">{t.description}</p>
+              <p className="lead"><Tx>{t.description}</Tx></p>
             </SectionHead>
             <Highlights items={t.highlights} />
           </div>
           <div className="emergency-visual">
             <Phone needed={t.needed} neededLabel={c.ui.screenshotNeeded} className="emergency-phone" />
             <figure className="levels">
-              <figcaption>{t.levelsTitle}</figcaption>
+              <figcaption><Tx>{t.levelsTitle}</Tx></figcaption>
               <ol>
                 {t.levels.map((l) => (
                   <li key={l.level} className={`lvl lvl-${l.color}`}>
                     <span className="lvl-dot" aria-hidden="true">{l.level}</span>
-                    <span className="lvl-name"><span className="sr-only">{t.levelWord} {l.level}: </span>{l.name}</span>
+                    <span className="lvl-name"><span className="sr-only">{t.levelWord} {l.level}: </span><Tx>{l.name}</Tx></span>
                   </li>
                 ))}
               </ol>
             </figure>
           </div>
         </div>
-        <p className="supporting emergency-supporting">{t.supporting}</p>
+        <p className="supporting emergency-supporting"><Tx>{t.supporting}</Tx></p>
         <aside className="notice" aria-labelledby="notice-title">
           <svg className="notice-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M12 3v2M12 19v2M3 12h2M19 12h2M12 8v4.5M12 16h.01" /><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
           <div>
-            <h3 id="notice-title">{t.noticeTitle}</h3>
-            <p>{t.notice}</p>
-            <Link to="/health-notice">{t.noticeLink}</Link>
+            <h3 id="notice-title"><Tx>{t.noticeTitle}</Tx></h3>
+            <p><Tx>{t.notice}</Tx></p>
+            <Link to={t.noticePath}><Tx>{t.noticeLink}</Tx></Link>
           </div>
         </aside>
       </div>
@@ -223,30 +230,30 @@ function About({ c }) {
       <div className="wrap">
         <div className="about-top">
           <SectionHead label={t.label} title={t.headline} id="about-title" />
-          <p className="lead">{t.description}</p>
+          <p className="lead"><Tx>{t.description}</Tx></p>
         </div>
         <div className="about-cols">
           {[t.mission, t.vision, t.direction].map((block) => (
             <div key={block.title}>
-              <h3>{block.title}</h3>
-              <p>{block.body}</p>
+              <h3><Tx>{block.title}</Tx></h3>
+              <p><Tx>{block.body}</Tx></p>
             </div>
           ))}
         </div>
         <blockquote className="about-closing">
           <img src={logomark} alt="" aria-hidden="true" width="56" height="48" />
-          <p>{t.closing}</p>
+          <p><Tx>{t.closing}</Tx></p>
         </blockquote>
         <div className="about-people">
           <div>
-            <h3>{t.teamTitle}</h3>
+            <h3><Tx>{t.teamTitle}</Tx></h3>
             <div className="team-ph">
               {[0, 1, 2].map((i) => <span key={i} className="team-avatar" aria-hidden="true" />)}
             </div>
             <Placeholder label={c.ui.placeholder}>{t.teamNeeded}</Placeholder>
           </div>
           <div>
-            <h3>{t.milestonesTitle}</h3>
+            <h3><Tx>{t.milestonesTitle}</Tx></h3>
             <Placeholder label={c.ui.placeholder}>{t.milestonesNeeded}</Placeholder>
           </div>
         </div>
@@ -268,11 +275,11 @@ function Faq({ c }) {
               onToggle={(e) => e.currentTarget.open && track("faq_open", { question: item.q })}
             >
               <summary>
-                <span>{item.q}</span>
+                <span><Tx>{item.q}</Tx></span>
                 <span className="faq-icon" aria-hidden="true" />
               </summary>
               <div className="faq-answer">
-                {item.a && <p>{item.a}</p>}
+                {item.a && <p><Tx>{item.a}</Tx></p>}
                 {item.needed && <Placeholder label={c.ui.placeholder}>{item.needed}</Placeholder>}
               </div>
             </details>
@@ -292,14 +299,14 @@ function Final({ c }) {
           <Waves className="final-waves" />
           <div className="final-copy">
             <SectionHead label={t.label} title={t.headline} id="final-title">
-              <p className="lead">{t.description}</p>
+              <p className="lead"><Tx>{t.description}</Tx></p>
             </SectionHead>
             <DownloadCTA t={c.download} position="final_cta" />
-            <p className="final-supporting">{t.supporting}</p>
+            <p className="final-supporting"><Tx>{t.supporting}</Tx></p>
           </div>
           <div className="final-visual">
             <Phone screen="chat" alt={c.intelligence.chatAlt} className="final-phone" />
-            <img className="final-numi" src={numiWave} alt="" aria-hidden="true" width="700" height="755" loading="lazy" />
+            <img className="final-numi" src={numiSit} alt="" aria-hidden="true" width="520" height="587" loading="lazy" />
           </div>
         </div>
       </div>
@@ -317,8 +324,8 @@ export default function HomePage({ lang = "en" }) {
   }, [hash]);
 
   return (
+    <LangContext.Provider value={c.lang}>
     <main className="v2" lang={c.lang}>
-      {c.pendingTranslation && <p className="translation-note" role="note">{c.ui.translationNotice}</p>}
       <Hero c={c} />
       <Meet c={c} />
       <How c={c} />
@@ -329,5 +336,6 @@ export default function HomePage({ lang = "en" }) {
       <Faq c={c} />
       <Final c={c} />
     </main>
+    </LangContext.Provider>
   );
 }

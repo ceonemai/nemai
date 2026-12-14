@@ -5,6 +5,7 @@ import { track } from "../../lib/analytics";
 import { withCampaign } from "../../lib/utm";
 import NotifyForm from "./NotifyForm";
 import QRCode from "./QRCode";
+import Tx from "./Tx";
 
 const BADGE = `${import.meta.env.BASE_URL}app%20screenshot/en-us.svg`;
 
@@ -30,7 +31,7 @@ export default function DownloadCTA({ t, position, secondary = null, showQr = tr
   if (status === "live" && platform === "android") {
     return (
       <div className={`dl dl-${position}`}>
-        <p className="dl-android">{t.android}</p>
+        <p className="dl-android"><Tx>{t.android}</Tx></p>
         <NotifyForm t={t} platform="android" position={position} label={t.androidNotifyLabel} />
         {secondary && <div className="dl-row">{secondary}</div>}
       </div>
@@ -54,7 +55,7 @@ export default function DownloadCTA({ t, position, secondary = null, showQr = tr
             </a>
             {secondary}
           </div>
-          <p className="dl-small">{t.available}</p>
+          <p className="dl-small"><Tx>{t.available}</Tx></p>
         </div>
         {desktop && showQr && <QRCode url={href} caption={t.qrCaption} />}
       </div>
@@ -64,11 +65,11 @@ export default function DownloadCTA({ t, position, secondary = null, showQr = tr
   return (
     <div className={`dl dl-${position}`}>
       <div className="dl-row">
-        <span className="dl-soon"><AppleMark />{t.comingSoon}</span>
+        <span className="dl-soon"><AppleMark /><span><Tx>{t.comingSoon}</Tx></span></span>
         {secondary}
       </div>
       <NotifyForm t={t} platform="pre-launch" position={position} />
-      <p className="dl-small">{t.available}</p>
+      <p className="dl-small"><Tx>{t.available}</Tx></p>
     </div>
   );
 }

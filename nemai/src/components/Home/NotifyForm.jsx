@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { NOTIFY_ENDPOINT } from "../../config/launch";
 import { track } from "../../lib/analytics";
 import { getUtm } from "../../lib/utm";
+import Tx from "./Tx";
 
 /* "Notify me" email sign-up, used before launch and for Android visitors. */
 export default function NotifyForm({ t, platform, position, label }) {
@@ -43,7 +44,7 @@ export default function NotifyForm({ t, platform, position, label }) {
 
   return (
     <form className="notify" onSubmit={onSubmit} noValidate={false}>
-      <label className="notify-label" htmlFor={id}>{label || t.notifyLabel}</label>
+      <label className="notify-label" htmlFor={id}><Tx>{label || t.notifyLabel}</Tx></label>
       <div className="notify-row">
         <input
           id={id}

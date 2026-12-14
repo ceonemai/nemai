@@ -27,7 +27,8 @@ function App() {
           <Routes location={location}>
             <Route path="/" element={<><Navbar /><HomePage lang="en" /><Footer /></>} />
             <Route path="/th" element={<><Navbar /><HomePage lang="th" /><Footer /></>} />
-            <Route path="/health-notice" element={<><Navbar /><HealthNotice /><Footer /></>} />
+            <Route path="/health-notice" element={<><Navbar /><HealthNotice lang="en" /><Footer /></>} />
+            <Route path="/th/health-notice" element={<><Navbar /><HealthNotice lang="th" /><Footer /></>} />
             <Route path="/numipfp" element={<NumiPFP />} />
             <Route
               path="/privacy-policies"

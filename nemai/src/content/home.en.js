@@ -37,6 +37,7 @@ const en = {
       "Understand your health, connect your health data, and get personalized AI insights to make more informed health decisions.",
     primary: "Download NEM AI",
     secondary: "See how it works",
+    numiHello: "Hi, I'm Numi!",
     screenAlt: "NEM AI home screen with today's readiness, recovery and strain scores and a prompt to ask about your day",
   },
   meet: {
@@ -148,6 +149,7 @@ const en = {
     notice:
       "NEM AI does not provide emergency medical services, diagnose medical conditions or replace healthcare professionals. If you believe you are experiencing a medical emergency, contact your local emergency services or seek immediate medical attention.",
     noticeLink: "Read the full health notice",
+    noticePath: "/health-notice",
     needed: "Chat with guidance and an urgency level",
   },
   about: {
@@ -197,6 +199,7 @@ const en = {
       "If you think you are having a medical emergency, contact your local emergency services or go to the nearest emergency department straight away.",
     ],
     back: "Back to the homepage",
+    home: "/",
   },
 };
 

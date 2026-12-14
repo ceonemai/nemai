@@ -1,7 +1,7 @@
 .health-notice {
   min-height: 70vh;
   padding: clamp(120px, 16vw, 180px) 20px clamp(64px, 10vw, 120px);
-  font-family: "Prometo", system-ui, sans-serif;
+  font-family: "Prometo", "Prompt", system-ui, sans-serif;
   color: #12313c;
 }
 .health-notice article {
