@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { fetchCurrentLegalDocument } from "../../services/legalApi";
 
 function formatLegalDate(value) {
@@ -68,6 +68,9 @@ function rehypeTableLabels() {
   return (tree) => visit(tree);
 }
 
+// Drop <style>/<script> together with their text, instead of leaving the CSS/JS as visible text.
+const sanitizeSchema = { ...defaultSchema, strip: ["script", "style"] };
+
 const markdownComponents = {
   table: ({ children }) => (
     <div className="legal-table-wrapper">
@@ -76,7 +79,7 @@ const markdownComponents = {
   ),
 };
 
-export default function LegalDocumentPage({ type, className = "", fallbackTitle, renderFallback }) {
+function LegalDocumentContent({ type, className = "", fallbackTitle, renderFallback }) {
   const [document, setDocument] = useState(null);
   const [status, setStatus] = useState("loading");
 
@@ -136,7 +139,7 @@ export default function LegalDocumentPage({ type, className = "", fallbackTitle,
             <section className="legal-section" key={index}>
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeTableLabels]}
+                rehypePlugins={[rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeTableLabels]}
                 components={markdownComponents}
               >
                 {section}
@@ -146,5 +149,37 @@ export default function LegalDocumentPage({ type, className = "", fallbackTitle,
         </div>
       </div>
     </div>
+  );
+}
+
+// If rendering the backend document throws, show the bundled copy instead of
+// letting the error unmount the whole app (a blank page).
+class LegalDocumentErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error("Failed to render legal document:", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.renderFallback ? this.props.renderFallback() : null;
+    }
+    return this.props.children;
+  }
+}
+
+export default function LegalDocumentPage(props) {
+  return (
+    <LegalDocumentErrorBoundary renderFallback={props.renderFallback}>
+      <LegalDocumentContent {...props} />
+    </LegalDocumentErrorBoundary>
   );
 }
