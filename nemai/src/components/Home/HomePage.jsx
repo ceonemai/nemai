@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getContent } from "../../content";
 import { track } from "../../lib/analytics";
@@ -49,6 +49,22 @@ function Highlights({ items, className = "" }) {
   );
 }
 
+/*
+ * Numi peeks in once, then sways. Pointing at or tapping Numi plays one hop on an inner layer,
+ * so the entrance animation on the outer layer is never restarted.
+ */
+function Numi({ hello }) {
+  const [hopping, setHopping] = useState(false);
+  return (
+    <div className="hero-numi" aria-hidden="true" onMouseEnter={() => setHopping(true)} onClick={() => setHopping(true)}>
+      <span className="numi-bubble">{hello}</span>
+      <div className={`numi-body ${hopping ? "is-hopping" : ""}`} onAnimationEnd={(e) => e.animationName === "numi-hop-once" && setHopping(false)}>
+        <img src={numiHello} alt="" width="520" height="669" draggable="false" />
+      </div>
+    </div>
+  );
+}
+
 function Hero({ c }) {
   const t = c.hero;
   return (
@@ -68,10 +84,7 @@ function Hero({ c }) {
         </div>
         <div className="hero-visual">
           <Phone screen="home" alt={t.screenAlt} eager className="hero-phone" />
-          <div className="hero-numi" aria-hidden="true">
-            <span className="numi-bubble">{t.numiHello}</span>
-            <img src={numiHello} alt="" width="520" height="669" draggable="false" />
-          </div>
+          <Numi hello={t.numiHello} />
         </div>
       </div>
     </section>

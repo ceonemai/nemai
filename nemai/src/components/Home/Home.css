@@ -336,6 +336,7 @@
   bottom: -6px;
   right: max(0px, calc(50% - clamp(250px, 25vw, 340px) / 2 - clamp(96px, 9.5vw, 136px)));
 }
+.hero-numi { cursor: pointer; }
 .hero-numi img {
   display: block;
   width: 100%;
@@ -377,7 +378,7 @@
       numi-hop 7s ease-in-out 4s infinite;
   }
   .hero-numi img { animation: numi-sway 3.4s ease-in-out 1.7s infinite; }
-  .hero-numi:hover { animation: numi-hop-once 0.6s ease-out; }
+  .numi-body.is-hopping { animation: numi-hop-once 0.6s ease-out; }
   .numi-bubble {
     animation:
       bubble-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s both,
