@@ -10,7 +10,7 @@ const en = {
     closeMenu: "Close navigation menu",
   },
   footer: {
-    headline: ["Empower emergency response", "with intelligent real-time AI."],
+    headline: ["Your Personal AI", "for Health & Emergencies"],
     subscribeLabel: "Subscribe to stay updated",
     emailLabel: "Email address",
     emailPlaceholder: "Email *",
@@ -37,7 +37,7 @@ const th = {
     closeMenu: "ปิดเมนู",
   },
   footer: {
-    headline: ["ยกระดับการรับมือเหตุฉุกเฉิน", "ด้วย AI อัจฉริยะแบบเรียลไทม์"],
+    headline: ["AI ส่วนตัวของคุณ", "เพื่อสุขภาพ และเหตุฉุกเฉิน"],
     subscribeLabel: "สมัครรับข่าวสารจากเรา",
     emailLabel: "อีเมล",
     emailPlaceholder: "อีเมล *",

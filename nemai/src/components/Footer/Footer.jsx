@@ -3,10 +3,18 @@ import "./Footer.css";
 import { Link } from "react-router-dom";
 import useRouteLang from "../../lib/useRouteLang";
 import { getChrome } from "../../content/chrome";
+import { Line, RevealLines, TextRoll } from "../motion/Motion";
 import nemLogo from "../../assets/images/NEM_LOGO_ALT.png";
 import discordIcon from "../../assets/images/icons/discord.svg";
 import xIcon from "../../assets/images/icons/x.png";
 
+
+/* Thai has no spaces between words, so the browser can break inside one; the spaces in the copy mark
+   where a line may break, and each phrase between them stays whole. */
+const phrases = (text) =>
+  text.split(" ").map((part, i, all) => (
+    <span key={i} className="footer-phrase">{part}{i < all.length - 1 ? " " : ""}</span>
+  ));
 
 export default function Footer() {
   const lang = useRouteLang();
@@ -89,10 +97,10 @@ export default function Footer() {
 
         {/* LEFT SIDE */}
         <div className="footer-left">
-          <h2>
-            {t.headline[0]}<br />
-            {t.headline[1]}
-          </h2>
+          <RevealLines className="footer-signoff" key={lang}>
+            <Line>{phrases(t.headline[0])}</Line>
+            <Line>{phrases(t.headline[1])}</Line>
+          </RevealLines>
         </div>
 
         {/* RIGHT SIDE */}
@@ -109,7 +117,7 @@ export default function Footer() {
               required
             />
             <button type="submit" disabled={status === "loading"}>
-              {status === "loading" ? t.subscribing : t.subscribe}
+              <TextRoll>{status === "loading" ? t.subscribing : t.subscribe}</TextRoll>
             </button>
           </form>
           {message && (
@@ -130,8 +138,8 @@ export default function Footer() {
 
         {/* LINKS */}
         <div className="footer-links">
-          <Link to="/privacy-policies">{t.privacy}</Link>
-          <Link to="/terms-of-service">{t.terms}</Link>
+          <Link to="/privacy-policies"><TextRoll>{t.privacy}</TextRoll></Link>
+          <Link to="/terms-of-service"><TextRoll>{t.terms}</TextRoll></Link>
         </div>
         {/* SOCIAL */}
         <div className="footer-socials">
