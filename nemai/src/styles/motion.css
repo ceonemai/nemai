@@ -175,27 +175,3 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
   .mask-rise { clip-path: none !important; transform: none !important; transition: none !important; }
 }
-
-/* ---------- Scroll-scrubbed depth (useScrollDepth) ----------
-   A block leans back a few degrees while it is low on the screen, comes forward and flat as it
-   reaches the middle, and leans the other way as it leaves. Transforms only, no layout. */
-@media (prefers-reduced-motion: no-preference) {
-  .sd-stage { perspective: 1400px; }
-  .sd-depth {
-    --sd: 0;
-    rotate: x calc(var(--sd) * 5deg);
-    translate: 0 calc(var(--sd) * 14px) calc(var(--sd) * var(--sd) * -36px);
-    will-change: rotate, translate;
-  }
-  /* The Intelligence trend line draws in when the section arrives, not while it is offscreen. */
-  .home-world .intel:not(.sd-seen) .intel-line,
-  .home-world .intel:not(.sd-seen) .intel-area,
-  .home-world .intel:not(.sd-seen) .intel-dot,
-  .home-world .intel:not(.sd-seen) .intel-dot-pulse { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 860px) {
-  .sd-depth {
-    rotate: x calc(var(--sd) * 2.5deg);
-    translate: 0 calc(var(--sd) * 6px) 0;
-  }
-}

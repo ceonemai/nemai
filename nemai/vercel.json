@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    { "source": "/dashboard", "destination": "https://app.nemai.io/dashboard", "statusCode": 301 },
+    { "source": "/referrals", "destination": "https://app.nemai.io/referrals", "statusCode": 301 },
+    { "source": "/quests", "destination": "https://app.nemai.io/quests", "statusCode": 301 },
+    { "source": "/setup-profile", "destination": "https://app.nemai.io/setup-profile", "statusCode": 301 },
+    { "source": "/membership/:path*", "destination": "https://app.nemai.io/membership/:path*", "statusCode": 301 }
+  ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ]
