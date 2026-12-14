@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import LegalDocumentPage from "./LegalDocumentPage";
 import { Line, RevealLines } from "../motion/Motion";
 import { useRevealAll } from "../motion/useReveal";
+import { LEGAL_DOCUMENT_TYPES } from "../../services/legalApi";
 import "./PrivacyPolicies.css";
 
 function PolicyTable({ headers, rows }) {
@@ -32,12 +33,9 @@ function PolicyTable({ headers, rows }) {
   );
 }
 
-export default function PrivacyPolicies() {
+// Bundled copy, shown only when the backend document can't be loaded.
+function StaticPrivacyPolicy() {
   useRevealAll(".legal-body .legal-section > h2");
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   return (
     <div className="legal-page privacy-policy-page">
@@ -233,5 +231,16 @@ export default function PrivacyPolicies() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PrivacyPolicies() {
+  return (
+    <LegalDocumentPage
+      type={LEGAL_DOCUMENT_TYPES.privacyPolicy}
+      className="privacy-policy-page"
+      fallbackTitle="Privacy Policy"
+      renderFallback={() => <StaticPrivacyPolicy />}
+    />
   );
 }

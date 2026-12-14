@@ -1,14 +1,12 @@
-import React, { useEffect } from "react";
+import LegalDocumentPage from "./LegalDocumentPage";
 import { Line, RevealLines } from "../motion/Motion";
 import { useRevealAll } from "../motion/useReveal";
+import { LEGAL_DOCUMENT_TYPES } from "../../services/legalApi";
 import "./TermsOfService.css";
 
-export default function TermsOfService() {
+// Bundled copy, shown only when the backend document can't be loaded.
+function StaticTermsOfService() {
   useRevealAll(".legal-body .legal-section > h2");
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
 
   return (
     <div className="legal-page">
@@ -269,5 +267,15 @@ export default function TermsOfService() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TermsOfService() {
+  return (
+    <LegalDocumentPage
+      type={LEGAL_DOCUMENT_TYPES.termsOfUse}
+      fallbackTitle="Terms of Service"
+      renderFallback={() => <StaticTermsOfService />}
+    />
   );
 }
