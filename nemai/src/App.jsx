@@ -2,7 +2,8 @@ import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar/Navbar";
 import Footer from "./components/Footer/Footer";
-import HomePage from "./components/HomePage/HomePage";
+import HomePage from "./components/Home/HomePage";
+import HealthNotice from "./components/HealthNotice/HealthNotice";
 import NumiPFP from "./components/NumiPFP/NumiPFP";
 import PrivacyPolicies from "./components/Footer/PrivacyPolicies";
 import TermsOfService from "./components/Footer/TermsOfService";
@@ -24,7 +25,10 @@ function App() {
       >
         <PageTransition key={location.pathname}>
           <Routes location={location}>
-            <Route path="/" element={<><Navbar /><HomePage /><Footer /></>} />
+            <Route path="/" element={<><Navbar /><HomePage lang="en" /><Footer /></>} />
+            <Route path="/th" element={<><Navbar /><HomePage lang="th" /><Footer /></>} />
+            <Route path="/health-notice" element={<><Navbar /><HealthNotice lang="en" /><Footer /></>} />
+            <Route path="/th/health-notice" element={<><Navbar /><HealthNotice lang="th" /><Footer /></>} />
             <Route path="/numipfp" element={<NumiPFP />} />
             <Route
               path="/privacy-policies"

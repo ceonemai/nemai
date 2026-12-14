@@ -121,24 +121,82 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
 @keyframes marquee-scroll { to { transform: translateX(-50%); } }
 
 /* ---------- Route curtain ---------- */
-.route-curtain {
+/* ---------- Route transition: heartbeat line with Numi (PageTransition.jsx) ---------- */
+.route-pulse {
   position: fixed;
   inset: 0;
   z-index: 1000;
   pointer-events: none;
-  background: linear-gradient(135deg, var(--primary-teal) 0%, #2aa3bf 45%, var(--primary-green) 100%);
+  overflow: hidden;
 }
-.route-curtain::after {
-  content: "";
+/* Resting state is off screen; PageTransition.jsx moves each layer with transforms only. */
+.route-pulse-panel,
+.route-pulse-track,
+.route-pulse-line,
+.route-pulse-rider {
   position: absolute;
+  will-change: transform;
+}
+.route-pulse-panel {
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-teal) 0%, #1b7494 55%, #135a73 100%);
+  transform: translate3d(-100%, 0, 0);
+}
+/* the track is a moving window; the line inside moves the other way, so it looks drawn in place */
+.route-pulse-track {
   left: 0;
+  top: 50%;
+  width: 100%;
+  height: clamp(90px, 14vh, 140px);
+  margin-top: calc(clamp(90px, 14vh, 140px) / -2);
+  overflow: hidden;
+  transform: translate3d(-100%, 0, 0);
+}
+.route-pulse-line {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translate3d(100%, 0, 0);
+}
+.route-pulse-line path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(139, 218, 161, 0.9));
+}
+/* Numi sits just behind the tip of the line, so it is fully on screen when the line ends */
+.route-pulse-rider {
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(-100%, 0, 0);
+}
+.route-pulse-numi {
+  position: absolute;
+  top: 50%;
   right: 0;
-  height: 24vh;
-  background: linear-gradient(180deg, var(--secondary-pale), transparent);
-  opacity: 0.35;
+  width: clamp(44px, 5vw, 60px);
+  height: auto;
+  transform: translate(0, -96%);
+  filter: drop-shadow(0 4px 8px rgba(10, 40, 52, 0.35));
+  animation: route-numi-bob 0.22s ease-in-out infinite alternate;
+}
+@keyframes route-numi-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+/* the new page mounts under a full cover until the reveal starts */
+.route-pulse.is-covered .route-pulse-panel,
+.route-pulse.is-covered .route-pulse-track,
+.route-pulse.is-covered .route-pulse-line,
+.route-pulse.is-covered .route-pulse-rider {
+  transform: none;
+  opacity: 1;
 }
 
-/* ---------- Pill button base with roll (used by CTAs) ---------- */
 .pill-roll {
   display: inline-flex;
   align-items: center;
@@ -159,7 +217,7 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
   .roll .roll-a { transform: none !important; }
   .roll-b { display: none; }
   .marquee-track { animation: none; }
-  .route-curtain { display: none; }
+  .route-pulse { display: none; }
 }
 
 /* ---------- Clip-path rise for long-form headings (useRevealAll) ---------- */
@@ -174,28 +232,4 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mask-rise { clip-path: none !important; transform: none !important; transition: none !important; }
-}
-
-/* ---------- Scroll-scrubbed depth (useScrollDepth) ----------
-   A block leans back a few degrees while it is low on the screen, comes forward and flat as it
-   reaches the middle, and leans the other way as it leaves. Transforms only, no layout. */
-@media (prefers-reduced-motion: no-preference) {
-  .sd-stage { perspective: 1400px; }
-  .sd-depth {
-    --sd: 0;
-    rotate: x calc(var(--sd) * 5deg);
-    translate: 0 calc(var(--sd) * 14px) calc(var(--sd) * var(--sd) * -36px);
-    will-change: rotate, translate;
-  }
-  /* The Intelligence trend line draws in when the section arrives, not while it is offscreen. */
-  .home-world .intel:not(.sd-seen) .intel-line,
-  .home-world .intel:not(.sd-seen) .intel-area,
-  .home-world .intel:not(.sd-seen) .intel-dot,
-  .home-world .intel:not(.sd-seen) .intel-dot-pulse { animation-play-state: paused; }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 860px) {
-  .sd-depth {
-    rotate: x calc(var(--sd) * 2.5deg);
-    translate: 0 calc(var(--sd) * 6px) 0;
-  }
 }

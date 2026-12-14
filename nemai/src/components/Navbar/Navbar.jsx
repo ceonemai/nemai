@@ -4,7 +4,8 @@ import discordIcon from "../../assets/images/icons/discord.svg";
 import xIcon from "../../assets/images/icons/x.png";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { TextRoll } from "../motion/Motion";
+import { langFromPath } from "../../lib/useRouteLang";
+import { getChrome } from "../../content/chrome";
 
 function Navbar() {
 
@@ -13,7 +14,18 @@ function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const lang = langFromPath(location.pathname);
+  const { home, nav: t } = getChrome(lang);
+
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  /* Logo and About: scroll up on this language's home page, otherwise go there
+     (the page transition puts the new page at the top). */
+  const onHome = location.pathname === home || location.pathname + "/" === home;
+  const goHome = () => {
+    if (onHome) window.scrollTo({ top: 0, behavior: "smooth" });
+    else navigate(home);
+  };
 
   /* =========================
      SCROLL EFFECT
@@ -37,11 +49,14 @@ function Navbar() {
 
   }, []);
 
-  /* Full-height mobile sheet: lock page scroll behind it and close on Escape */
+  /* Mobile menu: close on Escape and when the screen grows past the mobile layout; keep the page
+     behind it from scrolling while it is open. (Each page mounts its own Navbar, so a page change
+     closes it too.) */
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
     const onKey = (event) => {
       if (event.key === "Escape") setIsMobileMenuOpen(false);
     };
@@ -51,7 +66,7 @@ function Navbar() {
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
-      document.body.style.overflow = previous;
+      html.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onResize);
     };
@@ -59,20 +74,13 @@ function Navbar() {
 
   return (
 
-    <nav className={`navbar ${scrolled ? "scrolled" : ""} ${isMobileMenuOpen ? "menu-open" : ""}`}>
+    <nav className={`navbar ${scrolled ? "scrolled" : ""} ${isMobileMenuOpen ? "menu-open" : ""}`} lang={lang}>
 
       {/* LOGO */}
 
       <div
         className="logo"
-        onClick={() => {
-          if (location.pathname !== "/") {
-            navigate("/");
-            window.scrollTo(0, 0); // กลับหน้า Home แล้วขึ้นบนสุด
-          } else {
-            window.scrollTo({ top: 0, behavior: "smooth" }); // ถ้าอยู่ Home เลื่อนขึ้นบนสุดนุ่มๆ
-          }
-        }}
+        onClick={goHome}
       >
         <img src={logo} alt="NEM AI Logo" />
       </div>
@@ -85,11 +93,10 @@ function Navbar() {
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              navigate("/");
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              goHome();
             }}
           >
-            <TextRoll>About</TextRoll>
+            {t.about}
           </a>
         </li>
 
@@ -101,7 +108,7 @@ function Navbar() {
               navigate("/blog");
             }}
           >
-            <TextRoll>Blog</TextRoll>
+            {t.blog}
           </a>
         </li>
 
@@ -111,16 +118,23 @@ function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <TextRoll>Docs</TextRoll>
+            {t.docs}
           </a>
         </li>
 
       </ul>
 
+      {/* Tap anywhere outside the mobile menu to close it */}
+      <div
+        className={`mobile-menu-scrim ${isMobileMenuOpen ? "open" : ""}`}
+        aria-hidden="true"
+        onClick={closeMobileMenu}
+      />
+
       <button
         type="button"
         className={`mobile-menu-toggle ${isMobileMenuOpen ? "open" : ""}`}
-        aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={isMobileMenuOpen ? t.closeMenu : t.openMenu}
         aria-expanded={isMobileMenuOpen}
         aria-controls="mobile-nav-menu"
         onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
@@ -137,7 +151,7 @@ function Navbar() {
         id="mobile-nav-menu"
       >
 
-        <div className="mobile-social-row">
+        <div className="mobile-social-row" style={{ "--i": 0 }}>
           <a
             href="https://x.com/nemai_io"
             target="_blank"
@@ -164,14 +178,12 @@ function Navbar() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            navigate("/");
-            window.scrollTo({ top: 0, behavior: "smooth" });
             closeMobileMenu();
+            goHome();
           }}
-          className="mobile-about mobile-link"
-          style={{ "--mi": 0 }}
+          className="mobile-about" style={{ "--i": 1 }}
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">About</span></span>
+          {t.about}
         </a>
 
         <a
@@ -181,27 +193,26 @@ function Navbar() {
             navigate("/blog");
             closeMobileMenu();
           }}
-          className="mobile-blog mobile-link"
-          style={{ "--mi": 1 }}
+          className="mobile-blog" style={{ "--i": 2 }}
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">Blog</span></span>
+          {t.blog}
         </a>
 
         <a
           href="https://nem-ai.gitbook.io/doc#"
           target="_blank"
           rel="noopener noreferrer"
-          className="mobile-docs mobile-link"
-          style={{ "--mi": 2 }}
+          className="mobile-docs" style={{ "--i": 3 }}
           onClick={closeMobileMenu}
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">Docs</span></span>
+          {t.docs}
         </a>
 
-        <div className="mobile-menu-divider" aria-hidden="true"></div>
+        <div className="mobile-menu-divider" aria-hidden="true" style={{ "--i": 4 }}></div>
 
         <button
           className="nav-btn"
+          style={{ "--i": 5 }}
           // disabled={import.meta.env.PROD}
           onClick={() => {
             // ใช้ VITE_APP_URL จาก env (ตอน Deploy) หรือ fallback ไปที่ localhost (สำหรับ Local)
@@ -210,7 +221,7 @@ function Navbar() {
             window.open(redirectUrl, "_blank");
           }}
         >
-          <TextRoll>Go to App</TextRoll>
+          {t.goToApp}
         </button>
 
       </div>
