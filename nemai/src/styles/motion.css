@@ -163,7 +163,8 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
   left: calc(var(--p) * 100%);
   width: clamp(44px, 5vw, 60px);
   height: auto;
-  transform: translate(-30%, -96%);
+  /* rides just past the tip, then tucks fully inside the right edge as the line finishes */
+  transform: translate(calc(-30% - var(--p) * 70%), -96%);
   opacity: calc(1 - var(--q) * 8);
   filter: drop-shadow(0 4px 8px rgba(10, 40, 52, 0.35));
   animation: route-numi-bob 0.22s ease-in-out infinite alternate;
