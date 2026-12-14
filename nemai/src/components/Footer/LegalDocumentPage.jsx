@@ -4,6 +4,11 @@ import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { fetchCurrentLegalDocument } from "../../services/legalApi";
+import { Line, RevealLines } from "../motion/Motion";
+import { useRevealAll } from "../motion/useReveal";
+
+// How long to wait for customer-service before showing the bundled copy.
+const LOAD_TIMEOUT_MS = 8000;
 
 function formatLegalDate(value) {
   if (!value) return "";
@@ -86,6 +91,12 @@ function LegalDocumentContent({ type, className = "", fallbackTitle, renderFallb
   useEffect(() => {
     window.scrollTo(0, 0);
     const controller = new AbortController();
+    let timedOut = false;
+    // A server that never answers would otherwise leave the page on "Loading…".
+    const timer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, LOAD_TIMEOUT_MS);
 
     fetchCurrentLegalDocument(type, controller.signal)
       .then((data) => {
@@ -93,13 +104,20 @@ function LegalDocumentContent({ type, className = "", fallbackTitle, renderFallb
         setStatus("success");
       })
       .catch((error) => {
-        if (error?.name === "AbortError") return;
-        console.error(`Failed to load legal document "${type}":`, error);
+        if (error?.name === "AbortError" && !timedOut) return;
+        console.error(`Failed to load legal document "${type}":`, timedOut ? "timed out" : error);
         setStatus("error");
-      });
+      })
+      .finally(() => window.clearTimeout(timer));
 
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [type]);
+
+  // Same heading reveal as the rest of the site, re-run once the sections arrive.
+  useRevealAll(".legal-body .legal-section > h2", [status]);
 
   // If the backend is unreachable or has no published version, show the
   // copy bundled with the site so the page is never empty.
@@ -115,7 +133,9 @@ function LegalDocumentContent({ type, className = "", fallbackTitle, renderFallb
     <div className={`legal-page ${className}`.trim()}>
       <div className="legal-content-wrapper">
         <div className="legal-header">
-          <h1>{document?.title || fallbackTitle}</h1>
+          <RevealLines as="h1" instant delay={120}>
+            <Line>{document?.title || fallbackTitle}</Line>
+          </RevealLines>
           {lastUpdated && <p className="last-updated">Last updated: {lastUpdated}</p>}
         </div>
 

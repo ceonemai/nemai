@@ -1,0 +1,30 @@
+.health-notice {
+  min-height: 70vh;
+  padding: clamp(120px, 16vw, 180px) 20px clamp(64px, 10vw, 120px);
+  font-family: "Prometo", "Prompt", system-ui, sans-serif;
+  color: #12313c;
+}
+.health-notice article {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.health-notice h1 {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 28px;
+}
+.health-notice p {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  margin: 0 0 18px;
+  color: #2e4a54;
+}
+.health-notice a {
+  display: inline-block;
+  margin-top: 16px;
+  color: #1b7494;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}

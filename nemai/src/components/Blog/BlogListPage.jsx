@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchBlogPosts } from "../../services/blogApi";
 import BlogCard from "./BlogCard";
 import { BlogEmptyState, BlogErrorState, BlogListSkeleton, BlogLoadingIndicator } from "./BlogStates";
+import { Line, RevealLines } from "../motion/Motion";
 import "./BlogListPage.css";
 
 function getPostTimestamp(post) {
@@ -49,8 +50,8 @@ export default function BlogListPage() {
         <main className="blog-page">
             <section className="blog-shell">
                 <header className="blog-header">
-                    <h1>NEM AI’s Blogs</h1>
-                    <p>Insights and Updates from the Future of Health AI</p>
+                    <RevealLines as="h1" instant delay={120}><Line>NEM AI’s Blogs</Line></RevealLines>
+                    <p className="blog-header-sub">Insights and Updates from the Future of Health AI</p>
                 </header>
 
                 {status === "loading" && (

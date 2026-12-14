@@ -1,0 +1,235 @@
+/* =========================================================
+   Editorial motion layer (shared by every page)
+   Palette and fonts come from global.css; no new hues here.
+   ========================================================= */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- Text roll (nav links, pill buttons) ---------- */
+.roll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: top;
+  /* room for descenders without letting the copy peek through */
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+.roll-a,
+.roll-b {
+  grid-area: 1 / 1;
+  display: block;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+.roll-b { transform: translateY(110%); }
+
+@media (hover: hover) {
+  a:hover > .roll .roll-a,
+  button:hover > .roll .roll-a,
+  a:hover .roll-host .roll-a,
+  button:hover .roll-host .roll-a { transform: translateY(-110%); }
+  a:hover > .roll .roll-b,
+  button:hover > .roll .roll-b,
+  a:hover .roll-host .roll-b,
+  button:hover .roll-host .roll-b { transform: translateY(0); }
+}
+a:focus-visible > .roll .roll-a,
+button:focus-visible > .roll .roll-a { transform: translateY(-110%); }
+a:focus-visible > .roll .roll-b,
+button:focus-visible > .roll .roll-b { transform: translateY(0); }
+
+/* ---------- Line-by-line reveal for headings ---------- */
+.rl-mask {
+  display: block;
+  overflow: hidden;
+  /* keep descenders (g, y, p) and gradient italics from being clipped */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  padding-inline: 0.04em;
+  margin-inline: -0.04em;
+}
+.rl-inner {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  transition: transform 1.05s var(--ease-out-expo);
+  transition-delay: calc(var(--rl-delay, 0ms) + var(--rl-i, 0) * 110ms);
+  will-change: transform;
+}
+.rl-mask:nth-child(2) > .rl-inner { --rl-i: 1; }
+.rl-mask:nth-child(3) > .rl-inner { --rl-i: 2; }
+.rl-mask:nth-child(4) > .rl-inner { --rl-i: 3; }
+.reveal-lines.is-in .rl-inner { transform: none; }
+
+/* Inline variant: masks flow with the text (for headings that wrap freely) */
+.rl-inline { display: inline-block; vertical-align: top; }
+
+/* Body copy next to revealed headings simply fades */
+.fade-in { opacity: 0; transition: opacity 0.9s ease 0.25s; }
+.is-in .fade-in,
+.fade-in.is-in { opacity: 1; }
+
+/* ---------- Marquee ---------- */
+.marquee {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding: clamp(14px, 2vw, 22px) 0;
+  border-block: 1px solid rgba(33, 135, 170, 0.16);
+  background: linear-gradient(90deg, rgba(204, 236, 212, 0.55), rgba(255, 255, 255, 0.5) 50%, rgba(89, 224, 244, 0.18));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  contain: paint;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.marquee-row li {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+  padding-right: clamp(18px, 2.4vw, 36px);
+  color: #12333a;
+  font-family: "Prometo", sans-serif;
+  font-size: clamp(22px, 3.4vw, 46px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.marquee-row li:nth-child(even) span {
+  background: linear-gradient(90deg, var(--primary-teal), #008f80);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.marquee-star { color: var(--primary-green); font-size: 0.6em; font-style: normal; }
+@keyframes marquee-scroll { to { transform: translateX(-50%); } }
+
+/* ---------- Route curtain ---------- */
+/* ---------- Route transition: heartbeat line with Numi (PageTransition.jsx) ---------- */
+.route-pulse {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* Resting state is off screen; PageTransition.jsx moves each layer with transforms only. */
+.route-pulse-panel,
+.route-pulse-track,
+.route-pulse-line,
+.route-pulse-rider {
+  position: absolute;
+  will-change: transform;
+}
+.route-pulse-panel {
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-teal) 0%, #1b7494 55%, #135a73 100%);
+  transform: translate3d(-100%, 0, 0);
+}
+/* the track is a moving window; the line inside moves the other way, so it looks drawn in place */
+.route-pulse-track {
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: clamp(90px, 14vh, 140px);
+  margin-top: calc(clamp(90px, 14vh, 140px) / -2);
+  overflow: hidden;
+  transform: translate3d(-100%, 0, 0);
+}
+.route-pulse-line {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translate3d(100%, 0, 0);
+}
+.route-pulse-line path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(139, 218, 161, 0.9));
+}
+/* Numi sits just behind the tip of the line, so it is fully on screen when the line ends */
+.route-pulse-rider {
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(-100%, 0, 0);
+}
+.route-pulse-numi {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: clamp(44px, 5vw, 60px);
+  height: auto;
+  transform: translate(0, -96%);
+  filter: drop-shadow(0 4px 8px rgba(10, 40, 52, 0.35));
+  animation: route-numi-bob 0.22s ease-in-out infinite alternate;
+}
+@keyframes route-numi-bob {
+  from { translate: 0 0; }
+  to { translate: 0 -5px; }
+}
+/* the new page mounts under a full cover until the reveal starts */
+.route-pulse.is-covered .route-pulse-panel,
+.route-pulse.is-covered .route-pulse-track,
+.route-pulse.is-covered .route-pulse-line,
+.route-pulse.is-covered .route-pulse-rider {
+  transform: none;
+  opacity: 1;
+}
+
+.pill-roll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.pill-roll .pill-index {
+  font-size: 0.72em;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Reduced motion: everything settles instantly ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rl-inner { transform: none !important; transition: none !important; }
+  .fade-in { opacity: 1 !important; transition: none !important; }
+  .roll-a, .roll-b { transition: none !important; }
+  .roll .roll-a { transform: none !important; }
+  .roll-b { display: none; }
+  .marquee-track { animation: none; }
+  .route-pulse { display: none; }
+}
+
+/* ---------- Clip-path rise for long-form headings (useRevealAll) ---------- */
+.mask-rise {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(0.45em);
+  transition: clip-path 1s var(--ease-out-expo), transform 1s var(--ease-out-expo);
+}
+.mask-rise.is-in {
+  clip-path: inset(-0.1em -0.1em -0.25em -0.1em);
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mask-rise { clip-path: none !important; transform: none !important; transition: none !important; }
+}

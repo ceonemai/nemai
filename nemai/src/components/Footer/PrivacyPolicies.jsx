@@ -1,4 +1,6 @@
 import LegalDocumentPage from "./LegalDocumentPage";
+import { Line, RevealLines } from "../motion/Motion";
+import { useRevealAll } from "../motion/useReveal";
 import { LEGAL_DOCUMENT_TYPES } from "../../services/legalApi";
 import "./PrivacyPolicies.css";
 
@@ -33,11 +35,13 @@ function PolicyTable({ headers, rows }) {
 
 // Bundled copy, shown only when the backend document can't be loaded.
 function StaticPrivacyPolicy() {
+  useRevealAll(".legal-body .legal-section > h2");
+
   return (
     <div className="legal-page privacy-policy-page">
       <div className="legal-content-wrapper">
         <div className="legal-header">
-          <h1>NEM AI Privacy Policy - Mobile App</h1>
+          <RevealLines as="h1" instant delay={120}><Line>NEM AI Privacy Policy - Mobile App</Line></RevealLines>
           <p className="last-updated">Last updated: 11 December 2026</p>
         </div>
 

@@ -1,0 +1,108 @@
+/* =========================================================
+   Editorial type scale + section styling (Otherlife-inspired)
+   Overrides component styles; copy, palette and fonts unchanged.
+   Selectors include .reveal-lines so they win regardless of CSS order.
+   ========================================================= */
+
+/* Gradient text is painted on the inline .brand; keep it inline inside the mask */
+.reveal-lines .brand { display: inline; padding-right: 0.04em; }
+
+/* ---------- Footer: oversized sign-off ---------- */
+.footer-left h2.footer-signoff {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.4vw, 4.8rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  background: none;
+  color: var(--brand-light);
+}
+/* Gradient moves to the inner line so the masks can clip */
+.footer-left h2.footer-signoff .rl-inner {
+  background: linear-gradient(100deg, #f7f7f7 30%, #bff3dd 70%, #9fe7f5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.footer-left h2.footer-signoff .rl-mask:nth-child(2) .rl-inner {
+  background: linear-gradient(100deg, var(--secondary-mint) 0%, var(--secondary-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- Blog list ---------- */
+.blog-header h1.reveal-lines {
+  font-size: clamp(3rem, 9vw, 8rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.blog-header .blog-header-sub {
+  animation: ah-fade-in 0.9s ease 0.55s both;
+}
+
+/* Cards: image "portal" scale + teal edge drawn with clip-path on hover */
+.blog-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow: none;
+}
+.blog-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  border: 1.5px solid var(--primary-teal);
+  clip-path: inset(0 100% 100% 0);
+  transition: clip-path 0.8s var(--ease-out-expo);
+  pointer-events: none;
+}
+.blog-card .blog-card-image,
+.blog-card .blog-card-placeholder { transition: transform 1s var(--ease-out-expo); }
+.blog-card .blog-card-body h2 { letter-spacing: -0.03em; transition: color 0.4s ease; }
+@media (hover: hover) {
+  .blog-card:hover { transform: none; box-shadow: none; }
+  .blog-card:hover::after { clip-path: inset(0 0 0 0); }
+  .blog-card:hover .blog-card-image,
+  .blog-card:hover .blog-card-placeholder { transform: scale(1.05); }
+  .blog-card:hover .blog-card-body h2 { color: var(--primary-teal); }
+}
+.blog-card:focus-visible::after { clip-path: inset(0 0 0 0); }
+
+/* ---------- Blog detail ---------- */
+.blog-detail-header h1.reveal-lines {
+  font-size: clamp(2.4rem, 5.6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---------- Legal pages (Privacy / Terms) ---------- */
+.legal-header h1.reveal-lines {
+  font-size: clamp(2.4rem, 5.8vw, 5.4rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.legal-header .last-updated { animation: ah-fade-in 0.9s ease 0.5s both; }
+.legal-section > h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+/* ---------- Numi PFP ---------- */
+.numi-pfp-page h1.reveal-lines {
+  font-size: clamp(2.4rem, 7vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@keyframes ah-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-header .blog-header-sub,
+  .legal-header .last-updated { animation: none; }
+  .blog-card::after { transition: none; }
+}
