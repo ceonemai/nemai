@@ -121,24 +121,58 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
 @keyframes marquee-scroll { to { transform: translateX(-50%); } }
 
 /* ---------- Route curtain ---------- */
-.route-curtain {
+/* ---------- Route transition: heartbeat line with Numi (PageTransition.jsx) ---------- */
+.route-pulse {
+  --p: 1;
+  --q: 1;
   position: fixed;
   inset: 0;
   z-index: 1000;
   pointer-events: none;
-  background: linear-gradient(135deg, var(--primary-teal) 0%, #2aa3bf 45%, var(--primary-green) 100%);
 }
-.route-curtain::after {
-  content: "";
+/* teal panel: grows behind the line on leave, clears from the left on arrive */
+.route-pulse-panel {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-teal) 0%, #1b7494 55%, #135a73 100%);
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 calc(var(--q) * 100%));
+}
+.route-pulse-line {
   position: absolute;
   left: 0;
-  right: 0;
-  height: 24vh;
-  background: linear-gradient(180deg, var(--secondary-pale), transparent);
-  opacity: 0.35;
+  top: 50%;
+  width: 100%;
+  height: clamp(90px, 14vh, 140px);
+  transform: translateY(-50%);
+  overflow: visible;
+  /* revealed up to --p while leaving, cleared from the left by --q while arriving */
+  clip-path: inset(-20px calc((1 - var(--p)) * 100%) -20px calc(var(--q) * 100%));
+}
+.route-pulse-line path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px rgba(139, 218, 161, 0.9));
+}
+.route-pulse-numi {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: clamp(44px, 5vw, 60px);
+  height: auto;
+  transform: translate(-30%, -96%);
+  opacity: calc(1 - var(--q) * 8);
+  filter: drop-shadow(0 4px 8px rgba(10, 40, 52, 0.35));
+  animation: route-numi-bob 0.22s ease-in-out infinite alternate;
+}
+@keyframes route-numi-bob {
+  from { margin-top: 0; }
+  to { margin-top: -5px; }
 }
 
-/* ---------- Pill button base with roll (used by CTAs) ---------- */
 .pill-roll {
   display: inline-flex;
   align-items: center;
@@ -159,7 +193,7 @@ button:focus-visible > .roll .roll-b { transform: translateY(0); }
   .roll .roll-a { transform: none !important; }
   .roll-b { display: none; }
   .marquee-track { animation: none; }
-  .route-curtain { display: none; }
+  .route-pulse { display: none; }
 }
 
 /* ---------- Clip-path rise for long-form headings (useRevealAll) ---------- */
