@@ -19,6 +19,14 @@ function Navbar() {
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
+  /* Logo and About: scroll up on this language's home page, otherwise go there
+     (the page transition puts the new page at the top). */
+  const onHome = location.pathname === home || location.pathname + "/" === home;
+  const goHome = () => {
+    if (onHome) window.scrollTo({ top: 0, behavior: "smooth" });
+    else navigate(home);
+  };
+
   /* =========================
      SCROLL EFFECT
   ========================= */
@@ -41,22 +49,38 @@ function Navbar() {
 
   }, []);
 
+  /* Mobile menu: close on Escape and when the screen grows past the mobile layout; keep the page
+     behind it from scrolling while it is open. (Each page mounts its own Navbar, so a page change
+     closes it too.) */
+  useEffect(() => {
+    if (!isMobileMenuOpen) return undefined;
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 768) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      html.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [isMobileMenuOpen]);
+
   return (
 
-    <nav className={`navbar ${scrolled ? "scrolled" : ""}`} lang={lang}>
+    <nav className={`navbar ${scrolled ? "scrolled" : ""} ${isMobileMenuOpen ? "menu-open" : ""}`} lang={lang}>
 
       {/* LOGO */}
 
       <div
         className="logo"
-        onClick={() => {
-          if (location.pathname !== home && location.pathname + "/" !== home) {
-            navigate(home);
-            window.scrollTo(0, 0); // กลับหน้า Home แล้วขึ้นบนสุด
-          } else {
-            window.scrollTo({ top: 0, behavior: "smooth" }); // ถ้าอยู่ Home เลื่อนขึ้นบนสุดนุ่มๆ
-          }
-        }}
+        onClick={goHome}
       >
         <img src={logo} alt="NEM AI Logo" />
       </div>
@@ -69,8 +93,7 @@ function Navbar() {
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              navigate(home);
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              goHome();
             }}
           >
             {t.about}
@@ -101,6 +124,13 @@ function Navbar() {
 
       </ul>
 
+      {/* Tap anywhere outside the mobile menu to close it */}
+      <div
+        className={`mobile-menu-scrim ${isMobileMenuOpen ? "open" : ""}`}
+        aria-hidden="true"
+        onClick={closeMobileMenu}
+      />
+
       <button
         type="button"
         className={`mobile-menu-toggle ${isMobileMenuOpen ? "open" : ""}`}
@@ -121,7 +151,7 @@ function Navbar() {
         id="mobile-nav-menu"
       >
 
-        <div className="mobile-social-row">
+        <div className="mobile-social-row" style={{ "--i": 0 }}>
           <a
             href="https://x.com/nemai_io"
             target="_blank"
@@ -148,11 +178,10 @@ function Navbar() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            navigate(home);
-            window.scrollTo({ top: 0, behavior: "smooth" });
             closeMobileMenu();
+            goHome();
           }}
-          className="mobile-about"
+          className="mobile-about" style={{ "--i": 1 }}
         >
           {t.about}
         </a>
@@ -164,7 +193,7 @@ function Navbar() {
             navigate("/blog");
             closeMobileMenu();
           }}
-          className="mobile-blog"
+          className="mobile-blog" style={{ "--i": 2 }}
         >
           {t.blog}
         </a>
@@ -173,16 +202,17 @@ function Navbar() {
           href="https://nem-ai.gitbook.io/doc#"
           target="_blank"
           rel="noopener noreferrer"
-          className="mobile-docs"
+          className="mobile-docs" style={{ "--i": 3 }}
           onClick={closeMobileMenu}
         >
           {t.docs}
         </a>
 
-        <div className="mobile-menu-divider" aria-hidden="true"></div>
+        <div className="mobile-menu-divider" aria-hidden="true" style={{ "--i": 4 }}></div>
 
         <button
           className="nav-btn"
+          style={{ "--i": 5 }}
           // disabled={import.meta.env.PROD}
           onClick={() => {
             // ใช้ VITE_APP_URL จาก env (ตอน Deploy) หรือ fallback ไปที่ localhost (สำหรับ Local)

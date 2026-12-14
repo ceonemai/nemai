@@ -14,19 +14,33 @@
   align-items: center;
   z-index: 100;
   box-sizing: border-box;
-  transition: all 0.35s ease;
+  transition: padding 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* The frosted backdrop lives on a pseudo-element: a backdrop-filter on the navbar itself would
+   become the containing block for the fixed mobile menu and squash it once the page scrolls. */
+.navbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
 }
 
 /* =========================
    SCROLL SHRINK EFFECT
 ========================= */
 
+.navbar.scrolled::before {
+  opacity: 1;
+}
+
 .navbar.scrolled {
-
-  background: rgba(255, 255, 255, 0.75);
-
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 
   padding: 14px 5%;
 
@@ -49,7 +63,7 @@
   height: 50px;
   width: auto;
   cursor: pointer;
-  transition: all 0.35s ease;
+  transition: height 0.35s ease;
 }
 
 /* =========================
@@ -137,6 +151,10 @@
 }
 
 .mobile-menu-divider {
+  display: none;
+}
+
+.mobile-menu-scrim {
   display: none;
 }
 
@@ -311,99 +329,135 @@
     height: 34px;
   }
 
+  /* Hamburger: three bars that fold into an X */
+
   .mobile-menu-toggle {
     position: relative;
     z-index: 102;
 
-    width: 48px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     padding: 0;
+    margin-right: -6px;
 
     border: 0;
-    border-radius: 0;
+    border-radius: 12px;
 
     background: transparent;
     color: var(--brand-dark);
 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-
+    display: block;
     cursor: pointer;
-    transition: color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.25s ease, background-color 0.25s ease;
   }
 
   .mobile-menu-toggle span {
-    width: 34px;
-    height: 3px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 26px;
+    height: 2.5px;
+    margin: -1.25px 0 0 -13px;
     border-radius: 999px;
     background: currentColor;
-    transition: transform 0.25s ease, opacity 0.25s ease;
+    transition: transform 0.32s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.2s ease;
   }
 
-  .mobile-menu-toggle:hover,
+  .mobile-menu-toggle span:nth-child(1) { transform: translateY(-8px); }
+  .mobile-menu-toggle span:nth-child(3) { transform: translateY(8px); }
+
+  .mobile-menu-toggle.open span:nth-child(1) { transform: rotate(45deg); }
+  .mobile-menu-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0.2); }
+  .mobile-menu-toggle.open span:nth-child(3) { transform: rotate(-45deg); }
+
   .mobile-menu-toggle:focus-visible {
-    color: var(--primary-teal);
-    outline: none;
+    outline: 2px solid var(--primary-teal);
+    outline-offset: 2px;
   }
 
-  .mobile-menu-toggle.open span:nth-child(1) {
-    transform: translateY(10px) rotate(45deg);
-  }
+  /* Dimmed page behind the open menu; tapping it closes the menu */
 
-  .mobile-menu-toggle.open span:nth-child(2) {
+  .mobile-menu-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: rgba(10, 40, 52, 0.28);
     opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .mobile-menu-toggle.open span:nth-child(3) {
-    transform: translateY(-10px) rotate(-45deg);
+  .mobile-menu-scrim.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.28s ease, visibility 0s;
   }
 
-  /* ซ่อนเมนูไว้หลัง hamburger บน mobile */
+  /* The menu card drops from the top right, sized to its content */
 
   .nav-right {
-    position: fixed;
-    top: 78px;
-    right: 14px;
-    bottom: 14px;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 5%;
     z-index: 101;
 
     width: min(300px, calc(100vw - 28px));
+    max-height: calc(100dvh - 100px);
     padding: 14px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
 
-    background:
-      radial-gradient(circle at 14% 4%, rgba(139,218,161,0.16), transparent 36%),
-      radial-gradient(circle at 92% 0%, rgba(89,224,244,0.12), transparent 34%),
-      rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(20px) saturate(135%);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
-
-    border: 1px solid rgba(255,255,255,0.72);
+    background: #fff;
+    border: 1px solid rgba(33, 135, 170, 0.12);
     border-radius: 22px;
-
-    box-shadow: 0 14px 36px rgba(15,63,70,0.12), inset 0 1px 0 rgba(255,255,255,0.8);
+    box-shadow: 0 18px 44px rgba(15, 63, 70, 0.18);
 
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: 2px;
 
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(calc(100% + 24px));
+    transform-origin: top right;
+    transform: translate3d(0, -8px, 0) scale(0.96);
 
-    transition: opacity 0.2s ease-out, transform 0.2s ease-out, visibility 0.2s ease-out;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
   }
 
   .nav-right.open {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transform: translateX(0);
+    transform: none;
+    transition:
+      opacity 0.24s ease,
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+
+  /* Items settle in one after another when the menu opens */
+
+  .nav-right > * {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .nav-right.open > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s ease calc(0.05s + var(--i, 0) * 0.035s),
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(0.05s + var(--i, 0) * 0.035s);
   }
 
   /* Social icons inside mobile menu */
@@ -416,36 +470,31 @@
   }
 
   .social-icon {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
     border-radius: 50%;
 
-    background: rgba(255,255,255,0.58);
-    border: 1px solid rgba(33,135,170,0.1);
+    background: rgba(33, 135, 170, 0.06);
+    border: 1px solid rgba(33, 135, 170, 0.1);
     box-shadow: none;
   }
 
   .social-icon img {
-    width: 15px;
-    height: 15px;
-  }
-
-  .social-icon:hover {
-    background: rgba(33,135,170,0.1);
-    transform: translateY(-1px);
-    box-shadow: none;
+    width: 16px;
+    height: 16px;
   }
 
   /* Menu links */
 
   .mobile-about,
+  .mobile-blog,
   .mobile-docs {
     display: block;
-    min-height: 46px;
+    min-height: 48px;
     padding: 0 12px;
-    font-size: 14px;
-    line-height: 46px;
+    font-size: 15px;
+    line-height: 48px;
     text-align: left;
 
     background: transparent;
@@ -453,30 +502,17 @@
     border-radius: 12px;
     color: #123c43;
     box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .mobile-blog {
-    display: block;
-    min-height: 46px;
-    padding: 0 12px;
-    font-size: 14px;
-    line-height: 46px;
-    text-align: left;
-
-    background: transparent;
-    border: 0;
-    border-radius: 12px;
-    color: #123c43;
-    box-shadow: none;
-  }
-
-  .mobile-about:hover,
+  .mobile-about:active,
+  .mobile-blog:active,
+  .mobile-docs:active,
   .mobile-about:focus-visible,
-  .mobile-blog:hover,
   .mobile-blog:focus-visible,
-  .mobile-docs:hover,
   .mobile-docs:focus-visible {
-    background: rgba(33,135,170,0.08);
+    background: rgba(33, 135, 170, 0.08);
     color: var(--primary-teal);
     outline: none;
   }
@@ -485,30 +521,71 @@
     display: block;
     height: 1px;
     margin: 8px 2px 10px;
-    background: linear-gradient(90deg, transparent, rgba(33,135,170,0.18), transparent);
+    background: linear-gradient(90deg, transparent, rgba(33, 135, 170, 0.18), transparent);
   }
 
   /* App button */
 
   .nav-btn {
     width: 100%;
-    min-height: 43px;
+    min-height: 46px;
     padding: 0 16px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     border-radius: 14px;
 
     background: linear-gradient(135deg, var(--primary-teal), #59E0F4);
     color: white;
     border: 0;
-    box-shadow: 0 10px 22px rgba(33,135,170,0.22);
+    box-shadow: 0 10px 22px rgba(33, 135, 170, 0.22);
   }
 
-  .nav-btn:hover,
+  .nav-btn:active,
   .nav-btn:focus-visible {
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px rgba(33,135,170,0.26);
+    box-shadow: 0 6px 16px rgba(33, 135, 170, 0.26);
     outline: none;
   }
 
+}
+
+/* On touch screens a tapped item keeps :hover, so undo the desktop hover looks there */
+@media (max-width: 768px) {
+  .mobile-about:hover,
+  .mobile-blog:hover,
+  .mobile-docs:hover {
+    background: transparent;
+    color: #123c43;
+  }
+  .social-icon:hover {
+    background: rgba(33, 135, 170, 0.06);
+    transform: none;
+    box-shadow: none;
+  }
+  .nav-btn:hover {
+    background: linear-gradient(135deg, var(--primary-teal), #59E0F4);
+    color: white;
+    transform: none;
+  }
+}
+
+/* Hover effects only where there is a real pointer, so they don't stick after a tap */
+@media (max-width: 768px) and (hover: hover) {
+  .mobile-menu-toggle:hover { color: var(--primary-teal); }
+  .mobile-about:hover,
+  .mobile-blog:hover,
+  .mobile-docs:hover {
+    background: rgba(33, 135, 170, 0.08);
+    color: var(--primary-teal);
+  }
+  .social-icon:hover { background: rgba(33, 135, 170, 0.12); }
+  .nav-btn:hover { box-shadow: 0 12px 24px rgba(33, 135, 170, 0.26); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-right,
+  .nav-right > *,
+  .mobile-menu-scrim,
+  .mobile-menu-toggle span {
+    transition: none !important;
+  }
 }
