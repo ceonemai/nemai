@@ -4,7 +4,8 @@ import discordIcon from "../../assets/images/icons/discord.svg";
 import xIcon from "../../assets/images/icons/x.png";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { TextRoll } from "../motion/Motion";
+import { langFromPath } from "../../lib/useRouteLang";
+import { getChrome } from "../../content/chrome";
 
 function Navbar() {
 
@@ -12,6 +13,9 @@ function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const lang = langFromPath(location.pathname);
+  const { home, nav: t } = getChrome(lang);
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
@@ -37,37 +41,17 @@ function Navbar() {
 
   }, []);
 
-  /* Full-height mobile sheet: lock page scroll behind it and close on Escape */
-  useEffect(() => {
-    if (!isMobileMenuOpen) return undefined;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event) => {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
-    };
-    const onResize = () => {
-      if (window.innerWidth > 768) setIsMobileMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [isMobileMenuOpen]);
-
   return (
 
-    <nav className={`navbar ${scrolled ? "scrolled" : ""} ${isMobileMenuOpen ? "menu-open" : ""}`}>
+    <nav className={`navbar ${scrolled ? "scrolled" : ""}`} lang={lang}>
 
       {/* LOGO */}
 
       <div
         className="logo"
         onClick={() => {
-          if (location.pathname !== "/") {
-            navigate("/");
+          if (location.pathname !== home && location.pathname + "/" !== home) {
+            navigate(home);
             window.scrollTo(0, 0); // กลับหน้า Home แล้วขึ้นบนสุด
           } else {
             window.scrollTo({ top: 0, behavior: "smooth" }); // ถ้าอยู่ Home เลื่อนขึ้นบนสุดนุ่มๆ
@@ -85,11 +69,11 @@ function Navbar() {
             href="#"
             onClick={(e) => {
               e.preventDefault();
-              navigate("/");
+              navigate(home);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
-            <TextRoll>About</TextRoll>
+            {t.about}
           </a>
         </li>
 
@@ -101,7 +85,7 @@ function Navbar() {
               navigate("/blog");
             }}
           >
-            <TextRoll>Blog</TextRoll>
+            {t.blog}
           </a>
         </li>
 
@@ -111,7 +95,7 @@ function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <TextRoll>Docs</TextRoll>
+            {t.docs}
           </a>
         </li>
 
@@ -120,7 +104,7 @@ function Navbar() {
       <button
         type="button"
         className={`mobile-menu-toggle ${isMobileMenuOpen ? "open" : ""}`}
-        aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-label={isMobileMenuOpen ? t.closeMenu : t.openMenu}
         aria-expanded={isMobileMenuOpen}
         aria-controls="mobile-nav-menu"
         onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
@@ -164,14 +148,13 @@ function Navbar() {
           href="#"
           onClick={(e) => {
             e.preventDefault();
-            navigate("/");
+            navigate(home);
             window.scrollTo({ top: 0, behavior: "smooth" });
             closeMobileMenu();
           }}
-          className="mobile-about mobile-link"
-          style={{ "--mi": 0 }}
+          className="mobile-about"
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">About</span></span>
+          {t.about}
         </a>
 
         <a
@@ -181,21 +164,19 @@ function Navbar() {
             navigate("/blog");
             closeMobileMenu();
           }}
-          className="mobile-blog mobile-link"
-          style={{ "--mi": 1 }}
+          className="mobile-blog"
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">Blog</span></span>
+          {t.blog}
         </a>
 
         <a
           href="https://nem-ai.gitbook.io/doc#"
           target="_blank"
           rel="noopener noreferrer"
-          className="mobile-docs mobile-link"
-          style={{ "--mi": 2 }}
+          className="mobile-docs"
           onClick={closeMobileMenu}
         >
-          <span className="mobile-link-mask"><span className="mobile-link-text">Docs</span></span>
+          {t.docs}
         </a>
 
         <div className="mobile-menu-divider" aria-hidden="true"></div>
@@ -210,7 +191,7 @@ function Navbar() {
             window.open(redirectUrl, "_blank");
           }}
         >
-          <TextRoll>Go to App</TextRoll>
+          {t.goToApp}
         </button>
 
       </div>

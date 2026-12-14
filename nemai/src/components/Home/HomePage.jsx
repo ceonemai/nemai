@@ -10,8 +10,6 @@ import Tx from "./Tx";
 import { LangContext } from "./langContext";
 import numiSit from "../../assets/images/numi-sit.webp";
 import numiHello from "../../assets/images/numi-hello.webp";
-import "@fontsource/prompt/thai-400.css";
-import "@fontsource/prompt/thai-600.css";
 import logomark from "../../assets/images/LogogramFullColor.png";
 import "./Home.css";
 
