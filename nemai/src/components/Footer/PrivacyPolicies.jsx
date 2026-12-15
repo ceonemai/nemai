@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import LegalDocumentPage from "./LegalDocumentPage";
+import { LEGAL_DOCUMENT_TYPES } from "../../services/legalApi";
 import "./PrivacyPolicies.css";
 
 function PolicyTable({ headers, rows }) {
@@ -30,11 +31,8 @@ function PolicyTable({ headers, rows }) {
   );
 }
 
-export default function PrivacyPolicies() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
+// Bundled copy, shown only when the backend document can't be loaded.
+function StaticPrivacyPolicy() {
   return (
     <div className="legal-page privacy-policy-page">
       <div className="legal-content-wrapper">
@@ -229,5 +227,16 @@ export default function PrivacyPolicies() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PrivacyPolicies() {
+  return (
+    <LegalDocumentPage
+      type={LEGAL_DOCUMENT_TYPES.privacyPolicy}
+      className="privacy-policy-page"
+      fallbackTitle="Privacy Policy"
+      renderFallback={() => <StaticPrivacyPolicy />}
+    />
   );
 }

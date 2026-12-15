@@ -1,11 +1,9 @@
-import React, { useEffect } from "react";
+import LegalDocumentPage from "./LegalDocumentPage";
+import { LEGAL_DOCUMENT_TYPES } from "../../services/legalApi";
 import "./TermsOfService.css";
 
-export default function TermsOfService() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
+// Bundled copy, shown only when the backend document can't be loaded.
+function StaticTermsOfService() {
   return (
     <div className="legal-page">
       <div className="legal-content-wrapper">
@@ -265,5 +263,15 @@ export default function TermsOfService() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TermsOfService() {
+  return (
+    <LegalDocumentPage
+      type={LEGAL_DOCUMENT_TYPES.termsOfUse}
+      fallbackTitle="Terms of Service"
+      renderFallback={() => <StaticTermsOfService />}
+    />
   );
 }
