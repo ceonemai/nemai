@@ -22,6 +22,7 @@ const th = {
   download: {
     badgeAlt: "ดาวน์โหลดบน App Store",
     comingSoon: "เร็วๆ นี้บน App Store",
+    soonTag: "เร็วๆ นี้",
     notifyLabel: "รับอีเมลแจ้งเตือนเมื่อ NEM AI พร้อมให้ดาวน์โหลดบน App Store",
     emailPlaceholder: "อีเมลของคุณ",
     notifyButton: "แจ้งเตือนฉัน",

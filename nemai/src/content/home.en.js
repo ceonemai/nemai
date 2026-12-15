@@ -18,6 +18,7 @@ const en = {
   download: {
     badgeAlt: "Download on the App Store",
     comingSoon: "Coming soon to the App Store",
+    soonTag: "Coming soon",
     notifyLabel: "Get an email when NEM AI is on the App Store",
     emailPlaceholder: "Your email",
     notifyButton: "Notify me",
