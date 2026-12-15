@@ -343,12 +343,13 @@ export default function HomePage({ lang = "en" }) {
     const blocks = root.querySelectorAll("[data-anim]");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) {
+        // Also reveal a block that a fast or janky scroll carried past, so nothing stays hidden.
+        if ((e.isIntersecting && e.intersectionRatio >= 0.2) || e.boundingClientRect.top < 0) {
           e.target.classList.add("is-in");
           io.unobserve(e.target);
         }
       }),
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.2 },
+      { rootMargin: "0px 0px -12% 0px", threshold: [0, 0.2] },
     );
     blocks.forEach((b) => io.observe(b));
     root.classList.add("motion-ready");

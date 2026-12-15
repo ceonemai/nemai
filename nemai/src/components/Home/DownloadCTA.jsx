@@ -9,17 +9,9 @@ import Tx from "./Tx";
 
 const BADGE = `${import.meta.env.BASE_URL}app%20screenshot/en-us.svg`;
 
-function AppleMark() {
-  return (
-    <svg viewBox="0 0 17 20" width="15" height="18" aria-hidden="true" focusable="false">
-      <path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5Z" />
-    </svg>
-  );
-}
-
 /*
  * Every download button reads the same state (config/launch.js):
- * coming soon -> "Coming soon to the App Store" + Notify me
+ * coming soon -> App Store badge, disabled, with a "Coming soon" tag + Notify me
  * live, iPhone -> App Store listing in the same tab
  * live, desktop -> App Store in a new tab + QR code
  * live, Android -> "Android is coming later" + Notify me
@@ -65,7 +57,11 @@ export default function DownloadCTA({ t, position, secondary = null, showQr = tr
   return (
     <div className={`dl dl-${position}`}>
       <div className="dl-row">
-        <span className="dl-soon"><AppleMark /><span><Tx>{t.comingSoon}</Tx></span></span>
+        {/* Official App Store badge, shown disabled until the app is live: not a link, not focusable */}
+        <span className="dl-badge is-disabled" role="img" aria-label={t.comingSoon} title={t.comingSoon}>
+          <img src={BADGE} alt="" width="150" height="50" />
+          <span className="dl-badge-tag" aria-hidden="true">{t.soonTag}</span>
+        </span>
         {secondary}
       </div>
       <NotifyForm t={t} platform="pre-launch" position={position} />
