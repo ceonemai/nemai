@@ -1028,17 +1028,21 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
   color: #fff;
 }
 .final-visual {
+  /* phone width, Numi width and the gap between them: Numi sits beside the phone, never on it */
+  --pw: clamp(250px, 24vw, 320px);
+  --nw: clamp(130px, 13vw, 190px);
+  --ngap: 8px;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;
 }
-.final-phone { --phone-w: clamp(250px, 24vw, 320px); margin-bottom: -20%; }
+.final-phone { --phone-w: var(--pw); margin-bottom: -20%; }
 .final-numi {
   position: absolute;
   bottom: -4px;
-  left: max(-10px, calc(50% - clamp(250px, 24vw, 320px) / 2 - 140px));
-  width: clamp(130px, 13vw, 190px);
+  left: calc(50% - var(--pw) / 2 - var(--ngap) - var(--nw));
+  width: var(--nw);
   height: auto;
   filter: drop-shadow(0 12px 24px rgba(10, 40, 52, 0.25));
 }
@@ -1077,8 +1081,10 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
   .privacy-visual { order: 2; }
   .about-cols { grid-template-columns: 1fr; gap: 28px; }
   .about-people { grid-template-columns: 1fr; }
-  .final-phone { --phone-w: min(290px, 68vw); margin-bottom: -40%; }
-  .final-numi { left: max(-10px, calc(50% - min(290px, 68vw) / 2 - 110px)); }
+  /* stacked: the phone shifts right by Numi's width so the pair stays centred side by side */
+  .final-visual { --pw: min(280px, 54vw); --nw: clamp(80px, 22vw, 150px); --ngap: 6px; }
+  .final-phone { margin-bottom: -40%; margin-left: calc(var(--nw) + var(--ngap)); }
+  .final-numi { left: calc(50% - (var(--pw) + var(--ngap) + var(--nw)) / 2); }
   .dl.has-qr { flex-direction: column; align-items: flex-start; }
 }
 
@@ -1109,7 +1115,7 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
     gap: 64px;
   }
   .how-step { grid-row: auto; grid-template-rows: none; row-gap: 28px; }
-  .how-step .phone { --phone-w: min(250px, 66vw); }
+  .how-step .phone { --phone-w: min(230px, 60vw); }
   .highlights.is-two { grid-template-columns: 1fr; }
   .intel-visual { min-height: 0; height: 128vw; max-height: 600px; }
   .intel-phone-a,
@@ -1125,6 +1131,31 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
   .faq-answer { padding-right: 4px; }
   .final-card { padding-inline: 22px; border-radius: 28px; }
   .notify-row button { padding-inline: 16px; }
+  /* Download CTA on phones: badge and "See how it works" share one row at the same height */
+  .dl { gap: 14px; }
+  .dl-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .dl-badge img { height: 48px; }
+  .dl-row .btn-ghost {
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .dl-badge-tag { top: -8px; right: -6px; padding: 2px 8px; font-size: 0.625rem; }
+  .notify-msg:empty { min-height: 0; }
+  .notify-row button { min-height: 44px; }
+  .lang a { min-width: 48px; padding: 11px 12px; }
+  .notify-row input { padding-inline: 12px; }
+}
+/* very narrow phones: the button drops under the badge, full width */
+@media (max-width: 359px) {
+  .dl-row { grid-template-columns: 1fr; justify-items: start; }
+  .dl-row .btn-ghost { justify-self: stretch; }
 }
 
 /* ---------- Thai: Prompt supplies the Thai glyphs; tone marks need taller lines ---------- */

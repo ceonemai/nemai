@@ -353,7 +353,25 @@ export default function HomePage({ lang = "en" }) {
     );
     blocks.forEach((b) => io.observe(b));
     root.classList.add("motion-ready");
-    return () => io.disconnect();
+    // A single-frame jump (fast fling, jank) can carry a block from below the screen to above it
+    // without any observer callback, so also sweep for blocks that are already above the screen.
+    let frame = 0;
+    const sweep = () => {
+      frame = 0;
+      blocks.forEach((b) => {
+        if (!b.classList.contains("is-in") && b.getBoundingClientRect().bottom < 0) {
+          b.classList.add("is-in");
+          io.unobserve(b);
+        }
+      });
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(sweep); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [lang]);
 
   return (
