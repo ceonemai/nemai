@@ -315,6 +315,10 @@
 .hero .dl { margin-top: 34px; }
 
 .hero-visual {
+  /* phone width, Numi width and the gap between them: Numi stands beside the phone, never on it */
+  --pw: clamp(250px, 25vw, 340px);
+  --nw: clamp(100px, 10vw, 146px);
+  --ngap: 8px;
   position: relative;
   align-self: end;
   display: flex;
@@ -322,7 +326,7 @@
   min-height: 100%;
 }
 .hero-phone {
-  --phone-w: clamp(250px, 25vw, 340px);
+  --phone-w: var(--pw);
   align-self: flex-start;
   /* the card's bottom edge crops the phone, like the app header meeting the page */
   margin-bottom: -18%;
@@ -332,9 +336,9 @@
 .hero-numi {
   position: absolute;
   z-index: 2;
-  width: clamp(130px, 13vw, 180px);
+  width: var(--nw);
   bottom: -6px;
-  right: max(0px, calc(50% - clamp(250px, 25vw, 340px) / 2 - clamp(96px, 9.5vw, 136px)));
+  left: calc(50% + var(--pw) / 2 + var(--ngap));
 }
 .hero-numi { cursor: pointer; }
 .hero-numi img {
@@ -347,15 +351,18 @@
 }
 .numi-bubble {
   position: absolute;
-  bottom: 88%;
-  right: 58%;
+  bottom: 96%;
+  right: -2px;
+  width: max-content;
+  max-width: calc(var(--nw) + 12px);
+  text-align: center;
   padding: 10px 14px;
   border-radius: 18px 18px 4px 18px;
   background: #fff;
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.3;
   box-shadow: 0 10px 24px -8px rgba(10, 40, 52, 0.35);
   transform-origin: 100% 100%;
   z-index: 1;
@@ -1031,9 +1038,11 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
   .hero-card { padding-top: 72px; min-height: 0; }
   .hero-copy { padding-bottom: 8px; }
   .hero-visual { min-height: 0; }
-  .hero-phone { --phone-w: min(300px, 70vw); margin-bottom: -40%; }
-  .hero-numi { width: clamp(110px, 30vw, 160px); right: max(0px, calc(50% - min(300px, 70vw) / 2 - 92px)); }
-  .numi-bubble { font-size: 0.8125rem; padding: 8px 12px; }
+  /* stacked: the phone shifts left by Numi's width so the pair stays centred side by side */
+  .hero-visual { --pw: min(300px, 60vw); --nw: clamp(84px, 22vw, 146px); --ngap: 6px; }
+  .hero-phone { margin-bottom: -40%; margin-right: calc(var(--nw) + var(--ngap)); }
+  .hero-numi { left: calc(50% - (var(--pw) + var(--ngap) + var(--nw)) / 2 + var(--pw) + var(--ngap)); }
+  .numi-bubble { font-size: 0.8125rem; padding: 8px 10px; }
   .meet-head,
   .intel-grid,
   .privacy-grid,
@@ -1111,4 +1120,101 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
 
 @media (prefers-reduced-motion: reduce) {
   .v2 * { transition: none !important; }
+}
+
+/* =========================================================
+   Section motion (health theme): quiet, one-time, on scroll
+   Blocks with [data-anim] get .is-in when they come into view. Nothing is hidden
+   until JS marks the page .motion-ready, and none of it runs with reduced motion.
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  /* Meet: the three app screens settle in one after another */
+  .motion-ready .meet-cards .meet-card-visual .phone {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+    transition: opacity 0.7s ease, transform 0.9s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+    transition-delay: calc(var(--i, 0) * 0.12s);
+  }
+  .motion-ready .meet-cards.is-in .meet-card-visual .phone { opacity: 1; transform: none; }
+
+  /* How it works: a mint progress line runs along each step's rule, step after step */
+  .how-text::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--teal-app), var(--mint));
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .motion-ready .how-steps.is-in .how-text::before {
+    transform: scaleX(1);
+    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1) calc(0.2s + var(--i, 0) * 0.55s);
+  }
+  .how-num { transition: color 0.4s ease; }
+
+  /* Intelligence: the two screens breathe slowly, out of step, like live data */
+  .motion-ready .intel-visual.is-in .intel-phone-a { animation: soft-float 7s ease-in-out infinite; }
+  .motion-ready .intel-visual.is-in .intel-phone-b { animation: soft-float 7s ease-in-out -3.5s infinite; }
+
+  /* Privacy: the health-data permission switches on, and the heart beats once */
+  .motion-ready .privacy-visual .consent-toggle { background: #c9d6da; transition: background-color 0.35s ease 0.7s; }
+  .motion-ready .privacy-visual .consent-toggle span {
+    transform: translateX(-18px);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s;
+  }
+  .motion-ready .privacy-visual.is-in .consent-toggle { background: #34c27a; }
+  .motion-ready .privacy-visual.is-in .consent-toggle span { transform: none; }
+  .motion-ready .privacy-visual.is-in .consent-chip svg { animation: heart-beat 0.9s ease-in-out 1.1s 1; }
+  .motion-ready .privacy-visual .consent-chip {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+    transition: opacity 0.5s ease 0.2s, transform 0.7s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) 0.2s;
+  }
+  .motion-ready .privacy-visual.is-in .consent-chip { opacity: 1; transform: none; }
+
+  /* Emergency: urgency levels triage in from most to least urgent; level 1 keeps a slow pulse */
+  .motion-ready .levels .lvl {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+    transition: opacity 0.45s ease, transform 0.6s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+    transition-delay: calc(0.15s + var(--i, 0) * 0.09s);
+  }
+  .motion-ready .levels.is-in .lvl { opacity: 1; transform: none; }
+  .lvl-red .lvl-dot { position: relative; }
+  .motion-ready .levels.is-in .lvl-red .lvl-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55);
+    animation: urgent-ring 2.4s ease-out 1s infinite;
+  }
+
+  /* Final: Numi breathes gently next to the phone */
+  .motion-ready .final-visual.is-in .final-numi {
+    transform-origin: 50% 100%;
+    animation: numi-breathe 4.5s ease-in-out infinite;
+  }
+}
+
+@keyframes soft-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(0.95); }
+  60% { transform: scale(1.15); }
+}
+@keyframes urgent-ring {
+  0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.55); }
+  70%, 100% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); }
+}
+@keyframes numi-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.03); }
 }

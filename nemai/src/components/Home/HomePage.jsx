@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { getContent } from "../../content";
 import { track } from "../../lib/analytics";
@@ -103,9 +103,9 @@ function Meet({ c }) {
             </ul>
           </div>
         </div>
-        <ul className="meet-cards">
-          {t.cards.map((card) => (
-            <li className="meet-card" key={card.title}>
+        <ul className="meet-cards" data-anim>
+          {t.cards.map((card, i) => (
+            <li className="meet-card" key={card.title} style={{ "--i": i }}>
               <div className="meet-card-text">
                 <h3><Tx>{card.title}</Tx></h3>
                 <p><Tx>{card.body}</Tx></p>
@@ -127,9 +127,9 @@ function How({ c }) {
     <section className="sec how" id="how" aria-labelledby="how-title">
       <div className="wrap">
         <SectionHead title={t.headline} id="how-title" className="is-center" />
-        <ol className="how-steps">
+        <ol className="how-steps" data-anim>
           {t.steps.map((step, i) => (
-            <li className="how-step" key={step.title}>
+            <li className="how-step" key={step.title} style={{ "--i": i }}>
               <Phone screen={step.screen} alt={step.alt} needed={step.needed} neededLabel={c.ui.screenshotNeeded} />
               <div className="how-text">
                 <span className="how-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
@@ -156,7 +156,7 @@ function Intelligence({ c }) {
           <Highlights items={t.highlights} className="is-two" />
           <p className="supporting"><Tx>{t.supporting}</Tx></p>
         </div>
-        <div className="intel-visual">
+        <div className="intel-visual" data-anim>
           <Phone screen="home" alt={t.dashboardAlt} className="intel-phone-a" />
           <Phone screen="chat" alt={t.chatAlt} className="intel-phone-b" />
         </div>
@@ -170,7 +170,7 @@ function Privacy({ c }) {
   return (
     <section className="sec privacy" id="privacy" aria-labelledby="privacy-title">
       <div className="wrap privacy-grid">
-        <div className="privacy-visual">
+        <div className="privacy-visual" data-anim>
           <Phone needed={t.needed} neededLabel={c.ui.screenshotNeeded} className="privacy-phone" />
           <div className="consent-chip" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2 0 3.3 1.1 4 2.2.7-1.1 2-2.2 4-2.2 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21Z" /></svg>
@@ -207,11 +207,11 @@ function Emergency({ c }) {
           </div>
           <div className="emergency-visual">
             <Phone needed={t.needed} neededLabel={c.ui.screenshotNeeded} className="emergency-phone" />
-            <figure className="levels">
+            <figure className="levels" data-anim>
               <figcaption><Tx>{t.levelsTitle}</Tx></figcaption>
               <ol>
-                {t.levels.map((l) => (
-                  <li key={l.level} className={`lvl lvl-${l.color}`}>
+                {t.levels.map((l, i) => (
+                  <li key={l.level} className={`lvl lvl-${l.color}`} style={{ "--i": i }}>
                     <span className="lvl-dot" aria-hidden="true">{l.level}</span>
                     <span className="lvl-name"><span className="sr-only">{t.levelWord} {l.level}: </span><Tx>{l.name}</Tx></span>
                   </li>
@@ -315,7 +315,7 @@ function Final({ c }) {
             <DownloadCTA t={c.download} position="final_cta" />
             <p className="final-supporting"><Tx>{t.supporting}</Tx></p>
           </div>
-          <div className="final-visual">
+          <div className="final-visual" data-anim>
             <Phone screen="chat" alt={c.intelligence.chatAlt} className="final-phone" />
             <img className="final-numi" src={numiSit} alt="" aria-hidden="true" width="520" height="587" loading="lazy" />
           </div>
@@ -334,9 +334,30 @@ export default function HomePage({ lang = "en" }) {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [hash]);
 
+  /* Section motion: each [data-anim] block gets .is-in once it is on screen. Blocks only start
+     hidden after this runs (.motion-ready), so nothing is lost without JS or with reduced motion. */
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const root = mainRef.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const blocks = root.querySelectorAll("[data-anim]");
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("is-in");
+          io.unobserve(e.target);
+        }
+      }),
+      { rootMargin: "0px 0px -12% 0px", threshold: 0.2 },
+    );
+    blocks.forEach((b) => io.observe(b));
+    root.classList.add("motion-ready");
+    return () => io.disconnect();
+  }, [lang]);
+
   return (
     <LangContext.Provider value={c.lang}>
-    <main className="v2" lang={c.lang}>
+    <main className="v2" lang={c.lang} ref={mainRef}>
       <Hero c={c} />
       <Meet c={c} />
       <How c={c} />
