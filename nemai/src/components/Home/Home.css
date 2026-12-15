@@ -1149,7 +1149,7 @@ details[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); 
   .dl-badge-tag { top: -8px; right: -6px; padding: 2px 8px; font-size: 0.625rem; }
   .notify-msg:empty { min-height: 0; }
   .notify-row button { min-height: 44px; }
-  .lang a { min-width: 48px; padding: 11px 12px; }
+  .lang a { min-width: 48px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; }
   .notify-row input { padding-inline: 12px; }
 }
 /* very narrow phones: the button drops under the badge, full width */
