@@ -78,19 +78,8 @@
 }
 
 /* ---------- Legal pages (Privacy / Terms) ---------- */
-.legal-header h1.reveal-lines {
-  font-size: clamp(2.4rem, 5.8vw, 5.4rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
+/* Sizes and weights come from Footer.css (the original legal page design); only the motion is added here. */
 .legal-header .last-updated { animation: ah-fade-in 0.9s ease 0.5s both; }
-.legal-section > h2 {
-  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
 
 /* ---------- Numi PFP ---------- */
 .numi-pfp-page h1.reveal-lines {
