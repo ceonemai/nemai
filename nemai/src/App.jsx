@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar/Navbar";
@@ -11,8 +12,21 @@ import BlogListPage from "./components/Blog/BlogListPage";
 import BlogDetailPage from "./components/Blog/BlogDetailPage";
 import PageTransition from "./components/motion/PageTransition";
 
+// The admin portal (and its Privy sign-in) is a separate chunk, loaded only on /admin-portal.
+const AdminPortal = lazy(() => import("./admin/AdminPortal"));
+
 function App() {
   const location = useLocation();
+
+  if (location.pathname === "/admin-portal" || location.pathname.startsWith("/admin-portal/")) {
+    return (
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/admin-portal/*" element={<AdminPortal />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
