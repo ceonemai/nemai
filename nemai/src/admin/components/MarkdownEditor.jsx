@@ -52,17 +52,26 @@ export default function MarkdownEditor({ value, onChange, rows = 8, placeholder,
     else setTable({ rows: [["Column 1", "Column 2"], ["", ""]], from: null, to: null });
   };
 
-  const saveTable = (rowsValue) => {
+  // Takes the table being edited as an argument instead of closing over state:
+  // the React Compiler would otherwise read table.from on every render, when
+  // no table dialog is open and table is null.
+  const saveTable = (target, rowsValue) => {
     const markdown = tableToMarkdown(rowsValue);
-    if (table.from === null) {
+    if (target.from === null) {
       const { from, to } = selection();
       const before = value.slice(0, from);
       const lead = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
       replace(from, to, `${lead}${markdown}\n\n`);
     } else {
-      replace(table.from, table.to, markdown);
+      replace(target.from, target.to, markdown);
     }
     setTable(null);
+  };
+
+  const saveLink = (target) => {
+    const text = target.text.trim() || target.url.trim();
+    replace(target.from, target.to, `[${text}](${target.url.trim()})`);
+    setLink(null);
   };
 
   const openLink = () => {
@@ -110,49 +119,46 @@ export default function MarkdownEditor({ value, onChange, rows = 8, placeholder,
         onKeyDown={onKeyDown}
       />
 
-      {table && <TableDialog initialRows={table.rows} isNew={table.from === null} onCancel={() => setTable(null)} onSave={saveTable} />}
-
-      {link && (
-        <Dialog
-          open
-          title="Insert link"
-          size="sm"
-          onClose={() => setLink(null)}
-          footer={
-            <>
-              <Button onClick={() => setLink(null)}>Cancel</Button>
-              <Button
-                variant="primary"
-                disabled={!/^(https?:\/\/[^\s]+|mailto:[^\s]+|\/[^\s]*)$/.test(link.url.trim())}
-                onClick={() => {
-                  const text = link.text.trim() || link.url.trim();
-                  replace(link.from, link.to, `[${text}](${link.url.trim()})`);
-                  setLink(null);
-                }}
-              >
-                Insert link
-              </Button>
-            </>
-          }
-        >
-          <div className="ap-form-grid">
-            <label className="ap-field">
-              <span>Text</span>
-              <input className="ap-input" value={link.text} onChange={(e) => setLink({ ...link, text: e.target.value })} />
-            </label>
-            <label className="ap-field">
-              <span>URL</span>
-              <input className="ap-input" value={link.url} onChange={(e) => setLink({ ...link, url: e.target.value })} placeholder="https://… or mailto:…" autoFocus />
-            </label>
-          </div>
-        </Dialog>
-      )}
+      {table && <TableDialog target={table} onCancel={() => setTable(null)} onSave={saveTable} />}
+      {link && <LinkDialog target={link} onCancel={() => setLink(null)} onSave={saveLink} />}
     </div>
   );
 }
 
-function TableDialog({ initialRows, isNew, onCancel, onSave }) {
-  const [rows, setRows] = useState(() => initialRows.map((row) => [...row]));
+function LinkDialog({ target, onCancel, onSave }) {
+  const [text, setText] = useState(target.text);
+  const [url, setUrl] = useState(target.url);
+  const valid = /^(https?:\/\/[^\s]+|mailto:[^\s]+|\/[^\s]*)$/.test(url.trim());
+  return (
+    <Dialog
+      open
+      title="Insert link"
+      size="sm"
+      onClose={onCancel}
+      footer={
+        <>
+          <Button onClick={onCancel}>Cancel</Button>
+          <Button variant="primary" disabled={!valid} onClick={() => onSave({ ...target, text, url })}>Insert link</Button>
+        </>
+      }
+    >
+      <div className="ap-form-grid">
+        <label className="ap-field">
+          <span>Text</span>
+          <input className="ap-input" value={text} onChange={(e) => setText(e.target.value)} />
+        </label>
+        <label className="ap-field">
+          <span>URL</span>
+          <input className="ap-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or mailto:…" autoFocus />
+        </label>
+      </div>
+    </Dialog>
+  );
+}
+
+function TableDialog({ target, onCancel, onSave }) {
+  const isNew = target.from === null;
+  const [rows, setRows] = useState(() => target.rows.map((row) => [...row]));
   const width = Math.max(...rows.map((row) => row.length));
   const set = (r, c, text) => setRows((list) => list.map((row, ri) => (ri === r ? Array.from({ length: width }, (_, ci) => (ci === c ? text : row[ci] ?? "")) : row)));
   const addRow = () => setRows((list) => [...list, Array(width).fill("")]);
@@ -169,7 +175,7 @@ function TableDialog({ initialRows, isNew, onCancel, onSave }) {
       footer={
         <>
           <Button onClick={onCancel}>Cancel</Button>
-          <Button variant="primary" onClick={() => onSave(rows)} disabled={width < 1 || rows.length < 1}>
+          <Button variant="primary" onClick={() => onSave(target, rows)} disabled={width < 1 || rows.length < 1}>
             {isNew ? "Insert table" : "Update table"}
           </Button>
         </>

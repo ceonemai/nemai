@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Component, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAdmin } from "./AdminContext";
 import { IconBlog, IconDashboard, IconDoc, IconLogout, IconMegaphone, IconMenu, IconShield } from "./components/Icons";
 import logo from "../assets/images/LogogramFullColor.png";
@@ -22,6 +22,7 @@ const NAV = [
 
 export default function AdminLayout() {
   const { admin, signOut } = useAdmin();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -68,9 +69,41 @@ export default function AdminLayout() {
           <a className="ap-topbar-link" href="/" target="_blank" rel="noopener noreferrer">View website</a>
         </div>
         <main className="ap-content">
-          <Outlet />
+          <PageErrorBoundary key={location.pathname}>
+            <Outlet />
+          </PageErrorBoundary>
         </main>
       </div>
     </div>
   );
+}
+
+// A crash inside one page shows a message (and resets on navigation, via key)
+// instead of blanking the whole portal.
+class PageErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("Admin page crashed", error, info?.componentStack);
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="ap-empty" role="alert">
+        <h2>This page hit an error</h2>
+        <p>{String(this.state.error?.message || this.state.error)}</p>
+        <button type="button" className="ap-btn ap-btn-primary ap-btn-md" onClick={() => window.location.reload()}>
+          <span>Reload page</span>
+        </button>
+      </div>
+    );
+  }
 }
