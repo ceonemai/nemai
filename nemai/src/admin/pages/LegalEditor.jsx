@@ -209,7 +209,7 @@ export default function LegalEditor({ meta, document, source, documents, isLive,
           </div>
 
           {form.intro && (
-            <Field label="Introduction (shown before the first section)" htmlFor="legal-intro">
+            <Field label="Page header (title and &quot;Last Updated&quot; line, shown above the sections)" htmlFor="legal-intro">
               <MarkdownEditor id="legal-intro" value={form.intro} onChange={(value) => update({ intro: value })} rows={3} />
             </Field>
           )}
