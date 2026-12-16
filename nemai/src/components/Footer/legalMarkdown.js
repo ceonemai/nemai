@@ -5,12 +5,29 @@ import { defaultSchema } from "rehype-sanitize";
 
 // Splits the document into one card per top-level "##" heading (or <h2> for HTML),
 // so content from the backend keeps the same section layout as the static pages.
+// The page header already shows the title and "Last updated", so drop any H1
+// and "Last updated ..." line that the document has before its first section.
+const INTRO_HEADER_PATTERNS = {
+  markdown: [/^\s*#\s[^\n]*$/gm, /^\s*[*_]*\s*last updated\b[^\n]*$/gim],
+  html: [/<h1\b[^>]*>[\s\S]*?<\/h1>/gi, /<p\b[^>]*>(?:\s*<[^>]+>)*\s*last updated\b[\s\S]*?<\/p>/gi],
+};
+
+// Splits the document into one card per top-level "##" heading (or <h2> for HTML),
+// so content from the backend keeps the same section layout as the static pages.
+// Stored HTML wraps each section in <section>…</section>; the page draws its own
+// card per chunk, so those wrapper tags are removed rather than split in half.
 export function splitIntoSections(content, format) {
-  const pattern = format === "html" ? /(?=<h2[\s>])/i : /^(?=##\s)/m;
-  return content
-    .split(pattern)
-    .map((chunk) => chunk.trim())
-    .filter(Boolean);
+  const isHtml = format === "html";
+  const text = isHtml ? String(content || "").replace(/<\/?section\b[^>]*>/gi, "") : String(content || "");
+  const pattern = isHtml ? /(?=<h2[\s>])/i : /^(?=##\s)/m;
+  const chunks = text.split(pattern);
+  const sectionStart = isHtml ? /^\s*<h2[\s>]/i : /^##\s/;
+  if (chunks.length && !sectionStart.test(chunks[0])) {
+    chunks[0] = INTRO_HEADER_PATTERNS[isHtml ? "html" : "markdown"].reduce((acc, re) => acc.replace(re, ""), chunks[0]);
+    // An intro left with only empty wrapper tags has nothing to show.
+    if (!chunks[0].replace(/<[^>]*>/g, "").trim()) chunks[0] = "";
+  }
+  return chunks.map((chunk) => chunk.trim()).filter(Boolean);
 }
 
 function getText(node) {
