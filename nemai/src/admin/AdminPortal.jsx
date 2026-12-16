@@ -87,7 +87,7 @@ function AdminGate() {
   const email = user?.email?.address || user?.google?.email || "";
 
   if (!ready) {
-    return <AuthScreen><Spinner label="Loading" /></AuthScreen>;
+    return <SignInLoading />;
   }
 
   if (!authenticated) {
@@ -157,6 +157,27 @@ function AdminGate() {
   }
 
   return <AuthScreen><Spinner label="Checking access" /></AuthScreen>;
+}
+
+// Privy sometimes never finishes loading its app config (its request times out),
+// which would leave a spinner forever. After a while, offer a reload instead.
+const SIGN_IN_TIMEOUT_MS = 10000;
+
+function SignInLoading() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SIGN_IN_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!slow) return <AuthScreen><Spinner label="Loading" /></AuthScreen>;
+  return (
+    <AuthScreen>
+      <h1>Sign-in is taking too long</h1>
+      <p>We couldn&apos;t reach the sign-in service. Check your connection and reload the page.</p>
+      <Button variant="primary" onClick={() => window.location.reload()} className="ap-auth-action">Reload</Button>
+    </AuthScreen>
+  );
 }
 
 export default function AdminPortal() {
