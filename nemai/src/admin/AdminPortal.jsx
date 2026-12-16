@@ -80,8 +80,20 @@ function AdminGate() {
   const check = result.key === checkKey ? result : { state: "checking" };
 
   const signOut = async () => {
-    await logout();
-    setResult({ key: null });
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Admin sign-out failed", error);
+    } finally {
+      setResult({ key: null });
+    }
+  };
+
+  // Used from the "no access" and "expired" screens: sign out, then open the
+  // Privy sign-in right away so something visibly happens.
+  const switchAccount = async () => {
+    await signOut();
+    login();
   };
 
   const email = user?.email?.address || user?.google?.email || "";
@@ -127,7 +139,7 @@ function AdminGate() {
           {email ? <><strong>{email}</strong> isn&apos;t</> : "This account isn't"} on the NEM AI admin list. Sign in with an
           admin account, or ask an existing admin to add you.
         </p>
-        <Button variant="primary" onClick={signOut} className="ap-auth-action">Sign in with another account</Button>
+        <Button variant="primary" onClick={switchAccount} className="ap-auth-action">Sign in with another account</Button>
         <a className="ap-auth-link" href="/">Back to nemai.io</a>
       </AuthScreen>
     );
@@ -138,7 +150,7 @@ function AdminGate() {
       <AuthScreen>
         <h1>Your session has expired</h1>
         <p>Sign in again to continue.</p>
-        <Button variant="primary" onClick={signOut} className="ap-auth-action">Sign in again</Button>
+        <Button variant="primary" onClick={switchAccount} className="ap-auth-action">Sign in again</Button>
       </AuthScreen>
     );
   }
