@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PrivyProvider, usePrivy } from "@privy-io/react-auth";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { createAdminApi } from "./api/adminApi";
@@ -64,17 +64,38 @@ function AdminGate() {
     if (!ready || !authenticated) return undefined;
     const controller = new AbortController();
     const key = checkKey;
+    // Don't leave "Checking access" spinning if the token or the server never answers.
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      setResult({ key, state: "error", message: "Checking your access took too long. Try again." });
+    }, ACCESS_CHECK_TIMEOUT_MS);
     api
       .me(controller.signal)
       .then((admin) => setResult({ key, state: "allowed", admin }))
       .catch((error) => {
-        if (error?.name === "AbortError") return;
+        if (error?.name === "AbortError" || timedOut) return;
         if (error.status === 403) setResult({ key, state: "denied" });
         else if (error.status === 401) setResult({ key, state: "expired" });
         else setResult({ key, state: "error", message: error.message });
-      });
-    return () => controller.abort();
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [ready, authenticated, api, checkKey]);
+
+  // "Sign in with another account" opens Privy only once the sign-out has
+  // fully landed; opening it mid-logout can leave Privy's modal spinning.
+  const loginAfterSignOut = useRef(false);
+  useEffect(() => {
+    if (loginAfterSignOut.current && ready && !authenticated) {
+      loginAfterSignOut.current = false;
+      login();
+    }
+  }, [ready, authenticated, login]);
 
   // A result only counts for the account and attempt it was fetched for.
   const check = result.key === checkKey ? result : { state: "checking" };
@@ -90,10 +111,10 @@ function AdminGate() {
   };
 
   // Used from the "no access" and "expired" screens: sign out, then open the
-  // Privy sign-in right away so something visibly happens.
+  // Privy sign-in (see the effect above) so something visibly happens.
   const switchAccount = async () => {
+    loginAfterSignOut.current = true;
     await signOut();
-    login();
   };
 
   const email = user?.email?.address || user?.google?.email || "";
@@ -174,6 +195,7 @@ function AdminGate() {
 // Privy sometimes never finishes loading its app config (its request times out),
 // which would leave a spinner forever. After a while, offer a reload instead.
 const SIGN_IN_TIMEOUT_MS = 10000;
+const ACCESS_CHECK_TIMEOUT_MS = 20000;
 
 function SignInLoading() {
   const [slow, setSlow] = useState(false);
