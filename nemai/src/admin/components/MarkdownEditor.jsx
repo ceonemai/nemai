@@ -69,14 +69,16 @@ export default function MarkdownEditor({ value, onChange, rows = 8, placeholder,
   };
 
   const saveLink = (target) => {
-    const text = target.text.trim() || target.url.trim();
-    replace(target.from, target.to, `[${text}](${target.url.trim()})`);
+    // Pasting a full link after a typed "https://" would otherwise give "https://https://…".
+    const url = target.url.trim().replace(/^(?:https?:\/\/)+(?=https?:\/\/)/i, "");
+    const text = target.text.trim() || url;
+    replace(target.from, target.to, `[${text}](${url})`);
     setLink(null);
   };
 
   const openLink = () => {
     const { from, to } = selection();
-    setLink({ text: value.slice(from, to), url: "https://", from, to });
+    setLink({ text: value.slice(from, to), url: "", from, to });
   };
 
   const tools = [

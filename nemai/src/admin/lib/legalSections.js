@@ -4,6 +4,8 @@
 //   sections : { topic: heading text, detail: markdown body }
 // toMarkdown(fromMarkdown(x)) keeps the public rendering identical.
 
+import { blocksToMarkdown } from "./htmlToMarkdown";
+
 let nextKey = 1;
 export const newSectionKey = () => `s${nextKey++}`;
 
@@ -29,27 +31,44 @@ export function fromMarkdown(content = "") {
   return { intro, sections };
 }
 
-// HTML documents (content_format "html") are split on <h2> the same way.
+// HTML documents (content_format "html", the older storage format) are converted to
+// markdown sections: each <h2> (bare, or wrapping a <section>) becomes a section, and
+// its content becomes editable markdown. Saving stores the document as markdown.
+// Anything before the first section (e.g. an <h1> title and a "Last Updated" line) becomes
+// the intro, so nothing in the stored document is lost.
 export function fromHtml(content = "") {
   const doc = new DOMParser().parseFromString(`<div>${content}</div>`, "text/html");
   const root = doc.body.firstElementChild;
-  let intro = "";
+  const introNodes = [];
   const sections = [];
   let current = null;
+
+  const startSection = (heading) => {
+    current = { key: newSectionKey(), topic: cleanTopic(heading.textContent), nodes: [] };
+    sections.push(current);
+  };
+
   Array.from(root.childNodes).forEach((node) => {
     if (node.nodeType === 1 && node.tagName === "H2") {
-      current = { key: newSectionKey(), topic: node.textContent.trim(), detail: "" };
-      sections.push(current);
+      startSection(node);
       return;
     }
-    const html = node.nodeType === 1 ? node.outerHTML : node.textContent;
-    if (current) current.detail += html;
-    else intro += html;
+    // <section><h2>Topic</h2>…</section>
+    const firstHeading = node.nodeType === 1 && node.firstElementChild?.tagName === "H2" ? node.firstElementChild : null;
+    if (firstHeading) {
+      startSection(firstHeading);
+      current.nodes.push(...Array.from(node.childNodes).filter((child) => child !== firstHeading));
+      current = null;
+      return;
+    }
+    if (current) current.nodes.push(node);
+    else introNodes.push(node);
   });
-  sections.forEach((section) => {
-    section.detail = section.detail.trim();
-  });
-  return { intro: intro.trim(), sections };
+
+  return {
+    intro: blocksToMarkdown(introNodes, { keepH1: true }),
+    sections: sections.map(({ key, topic, nodes }) => ({ key, topic, detail: blocksToMarkdown(nodes) })),
+  };
 }
 
 export function parseDocument(content, format) {

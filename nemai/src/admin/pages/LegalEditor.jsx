@@ -9,6 +9,7 @@ import { LegalPreview } from "../components/Previews";
 import { cleanTopic, emptySection, parseDocument, toMarkdown, validateSections } from "../lib/legalSections";
 import { suggestVersion, VERSION_PATTERN } from "../lib/legalVersions";
 import { useUnsavedWarning } from "../lib/useLoad";
+import { toHtml } from "../lib/legalHtml";
 
 function initialState(document, source, documents, meta) {
   const base = document || source;
@@ -85,11 +86,14 @@ export default function LegalEditor({ meta, document, source, documents, isLive,
       return next;
     });
 
+  // Save in the format the document is already stored in. Existing documents are HTML
+  // (<section><h2>…</h2>…</section>), which the mobile app reads too, so they stay HTML.
+  const storedFormat = (document || source)?.content_format || "html";
   const payload = () => ({
     title: form.title.trim(),
     version: form.version.trim(),
-    content,
-    content_format: "markdown",
+    content: storedFormat === "markdown" ? content : toHtml(form),
+    content_format: storedFormat === "markdown" ? "markdown" : "html",
     requires_acceptance: form.requiresAcceptance,
   });
 
